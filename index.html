@@ -186,16 +186,59 @@ function episodiosDe(serie){
         .sort((a,b)=>Number(a.temporada||a.season||1)-Number(b.temporada||b.season||1)||
                      Number(a.numero||a.episodio||0)-Number(b.numero||b.episodio||0));
 }
+let activeSeries=null;
+function ensureBackButton(){
+    let back=document.getElementById('back-to-series');
+    if(!back){
+        back=document.createElement('button');
+        back.id='back-to-series';
+        back.type='button';
+        back.textContent='← Volver a series';
+        back.hidden=true;
+        movieRow.parentNode.insertBefore(back,movieRow);
+        back.addEventListener('click',()=>{activeSeries=null;renderItems();});
+    }
+    return back;
+}
+function makeCatalogCard({title,image,kind,onOpen,id}){
+    const card=document.createElement('a');
+    card.className='movie';
+    card.href='#';
+    card.tabIndex=0;
+    card.dataset.id=String(id||'');
+    card.dataset.kind=kind;
+    card.dataset.title=title||'';
+    const img=document.createElement('img');
+    img.alt=title||'';
+    img.loading='lazy';
+    img.decoding='async';
+    img.draggable=false;
+    img.src=String(image||'');
+    img.onerror=()=>{img.style.visibility='hidden'};
+    card.appendChild(img);
+    if(kind==='episode'){
+        const caption=document.createElement('span');
+        caption.className='episode-caption';
+        caption.textContent=title||'Episodio';
+        card.appendChild(caption);
+    }
+    movieRow.appendChild(card);
+    card.addEventListener('focus',()=>selectMovie(card));
+    card.addEventListener('click',event=>{event.preventDefault();onOpen&&onOpen();});
+    return card;
+}
 function renderItems(){
+    activeSeries=null;
+    ensureBackButton().hidden=true;
     movieRow.replaceChildren();
     items.forEach(serie=>{
-        const card=document.createElement('a');
-        card.className='movie';
-        card.href='#';
-        card.tabIndex=0;
-        card.dataset.id=String(serie.id||serie.tmdb_id||'');
-        card.dataset.kind='series';
-        card.dataset.title=titleOf(serie);
+        const card=makeCatalogCard({
+            title:titleOf(serie),
+            image:serie.poster_manual||serie.poster,
+            kind:'series',
+            id:serie.id||serie.tmdb_id,
+            onOpen:()=>renderEpisodes(serie)
+        });
         card.dataset.year=String(serie.year||(serie.first_air_date||'').slice(0,4)||'');
         card.dataset.genres=Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').join(', '):String(serie.genres||serie.genre||'');
         card.dataset.quality=String(serie.quality||'');
@@ -203,25 +246,45 @@ function renderItems(){
         card.dataset.overview=String(serie.overview||'');
         card.dataset.logo=String(serie.logo_manual||serie.logo||'');
         card.dataset.banner=String(serie.backdrop_manual||serie.backdrop||'');
-        const img=document.createElement('img');
-        img.alt=titleOf(serie);
-        img.loading='lazy';
-        img.decoding='async';
-        img.draggable=false;
-        img.src=String(serie.poster_manual||serie.poster||'');
-        img.onerror=()=>{img.style.visibility='hidden'};
-        card.appendChild(img);
-        movieRow.appendChild(card);
-        card.addEventListener('focus',()=>selectMovie(card));
-        card.addEventListener('click',event=>{
-            event.preventDefault();
-            const episodio=episodiosDe(serie).find(ep=>youtubeUrl(ep))||serie;
-            const url=youtubeUrl(episodio);
-            if(url)abrirSmartTube(url);
-            else {statusElement.hidden=false;statusElement.textContent='Esta serie todavía no tiene episodios de YouTube enlazados.';}
-        });
     });
     filterItems();
+}
+function renderEpisodes(serie){
+    activeSeries=serie;
+    const episodios=episodiosDe(serie);
+    movieRow.replaceChildren();
+    ensureBackButton().hidden=false;
+    info.classList.remove('visible');
+    header.style.backgroundImage='none';
+    statusElement.hidden=true;
+    if(!episodios.length){
+        statusElement.hidden=false;
+        statusElement.textContent='Esta serie todavía no tiene episodios añadidos.';
+        sharkVisibleCards=[];
+        return;
+    }
+    episodios.forEach((ep,index)=>{
+        const temporada=Number(ep.temporada||ep.season||1);
+        const numero=Number(ep.numero||ep.episodio||index+1);
+        const nombre=ep.titulo||ep.title||ep.youtube_title||('Episodio '+numero);
+        const titulo='T'+temporada+' · E'+numero+' — '+nombre;
+        makeCatalogCard({
+            title:titulo,
+            image:ep.imagen||ep.thumbnail||ep.poster||'',
+            kind:'episode',
+            id:ep.youtube_id||numero,
+            onOpen:()=>{
+                const url=youtubeUrl(ep);
+                if(url)abrirSmartTube(url);
+                else {statusElement.hidden=false;statusElement.textContent='Este episodio no tiene un enlace de YouTube válido.';}
+            }
+        });
+    });
+    sharkVisibleCards=Array.from(movieRow.querySelectorAll('.movie'));
+    selectedMovie=null;
+    statusElement.hidden=true;
+    const first=sharkVisibleCards[0];
+    if(first)selectMovie(first);
 }
 function abrirSmartTube(url){
     if(!url)return;
@@ -811,3 +874,15 @@ startSharkTV();
 </style>
 
 
+
+
+<style id="sharktv-series-card-fix">
+/* Carátulas sin bandas/bordes negros añadidos por el contenedor */
+.movie-row .movie{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.movie-row .movie img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
+#back-to-series{margin:0 0 14px 4px;padding:10px 16px;border:1px solid #555;border-radius:20px;background:#171717;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+#back-to-series[hidden]{display:none!important}
+.movie-row .episode-caption{display:block;width:100%;padding:6px 2px 2px;color:#fff;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.movie-row .movie[data-kind="episode"]{height:auto!important;overflow:visible!important}
+.movie-row .movie[data-kind="episode"] img{aspect-ratio:16/9!important;height:auto!important;object-fit:cover!important}
+</style>
