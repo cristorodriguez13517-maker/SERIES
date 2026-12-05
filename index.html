@@ -170,7 +170,59 @@ let items=[],selectedMovie=null,sharkVisibleCards=[],sharkLastFocusedRow=-1;
 async function getJson(path){const r=await fetch('./'+path,{cache:'default'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json()}
 async function loadCatalog(){statusElement.hidden=false;statusElement.textContent='Cargando contenido...';try{const [series,episodeData]=await Promise.all([getJson('series.json'),getJson('episodios.json')]);if(!Array.isArray(series))throw Error('series.json no contiene una lista');items=series.map(x=>({...x,_kind:'series',_episodes:episodeData[String(x.id)]||episodeData[String(x.tmdb_id)]||[]}));renderItems();if(!items.length)throw Error('No hay series en series.json');}catch(e){console.error(e);statusElement.hidden=false;statusElement.textContent='No se pudo cargar el catálogo. Comprueba series.json y episodios.json.'}}
 function titleOf(x){return x.title_manual||x.title||x.name||x.youtube_title||'Sin título'}
-function youtubeUrl(x){if(x.youtube_url_manual)return x.youtube_url_manual;if(x.youtube_url)return x.youtube_url;if(x.youtube_id)return 'https://www.youtube.com/watch?v='+encodeURIComponent(x.youtube_id);return ''}
+function youtubeUrl(x){
+    if(!x)return '';
+    if(x.youtube_url_manual)return x.youtube_url_manual;
+    if(x.youtube_url)return x.youtube_url;
+    if(x.url)return x.url;
+    if(x.video_url)return x.video_url;
+    if(x.link)return x.link;
+    if(x.youtube_id)return 'https://www.youtube.com/watch?v='+encodeURIComponent(x.youtube_id);
+    return '';
+}
+function episodiosDe(serie){
+    const datos=Array.isArray(serie._episodes)?serie._episodes:[];
+    return datos.flatMap(temporada=>Array.isArray(temporada.capitulos)?temporada.capitulos:[temporada])
+        .sort((a,b)=>Number(a.temporada||a.season||1)-Number(b.temporada||b.season||1)||
+                     Number(a.numero||a.episodio||0)-Number(b.numero||b.episodio||0));
+}
+function renderItems(){
+    movieRow.replaceChildren();
+    items.forEach(serie=>{
+        const card=document.createElement('a');
+        card.className='movie';
+        card.href='#';
+        card.tabIndex=0;
+        card.dataset.id=String(serie.id||serie.tmdb_id||'');
+        card.dataset.kind='series';
+        card.dataset.title=titleOf(serie);
+        card.dataset.year=String(serie.year||(serie.first_air_date||'').slice(0,4)||'');
+        card.dataset.genres=Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').join(', '):String(serie.genres||serie.genre||'');
+        card.dataset.quality=String(serie.quality||'');
+        card.dataset.age=String(serie.age_rating||serie.age||'');
+        card.dataset.overview=String(serie.overview||'');
+        card.dataset.logo=String(serie.logo_manual||serie.logo||'');
+        card.dataset.banner=String(serie.backdrop_manual||serie.backdrop||'');
+        const img=document.createElement('img');
+        img.alt=titleOf(serie);
+        img.loading='lazy';
+        img.decoding='async';
+        img.draggable=false;
+        img.src=String(serie.poster_manual||serie.poster||'');
+        img.onerror=()=>{img.style.visibility='hidden'};
+        card.appendChild(img);
+        movieRow.appendChild(card);
+        card.addEventListener('focus',()=>selectMovie(card));
+        card.addEventListener('click',event=>{
+            event.preventDefault();
+            const episodio=episodiosDe(serie).find(ep=>youtubeUrl(ep))||serie;
+            const url=youtubeUrl(episodio);
+            if(url)abrirSmartTube(url);
+            else {statusElement.hidden=false;statusElement.textContent='Esta serie todavía no tiene episodios de YouTube enlazados.';}
+        });
+    });
+    filterItems();
+}
 function abrirSmartTube(url){
     if(!url)return;
     try{
