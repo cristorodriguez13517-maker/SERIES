@@ -3,18 +3,239 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SharkTV-Series</title>
-<style>
-*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
-.header{position:fixed;top:0;left:0;width:100%;height:320px;background-color:#000;background-size:cover;background-position:center;display:flex;align-items:center;padding:20px;z-index:9999;overflow:hidden}
-.header::before{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.9) 0%,rgba(0,0,0,.75) 35%,transparent 100%),linear-gradient(to bottom,transparent 30%,#000 100%);pointer-events:none}
-.header-info{position:relative;z-index:2;max-width:500px;opacity:0;transition:opacity .25s ease}.header-info.visible{opacity:1}.header h1{margin:0}.header h1 img{display:block;max-width:300px;max-height:80px;object-fit:contain;object-position:left center}.details{font-size:14px;font-weight:bold;margin:10px 0;line-height:1.7;max-width:480px}.overview{font-size:12px;line-height:1.45;max-width:450px;margin:8px 0 0}
-.content{padding:20px;margin-top:320px;min-height:200px}.movie-row{display:grid;grid-template-columns:repeat(8,105px);gap:12px;margin-top:15px;align-items:start}.movie{display:block;width:105px;height:160px;cursor:pointer;outline:none;text-decoration:none;background:transparent!important;border:none!important;box-shadow:none!important;overflow:hidden;transform:translateZ(0)}.movie[hidden]{display:none!important}.movie img{display:block;width:105px;height:160px;object-fit:cover;border:3px solid transparent;background:transparent!important;outline:none!important;box-shadow:none!important;transition:border-color .15s}.movie.selected img,.movie:focus-visible img{border-color:#E50914}
-.movie,.movie:focus,.movie:focus-visible,.movie.selected{background:transparent!important;outline:none!important;box-shadow:none!important}
-.movie img{background:transparent!important;box-shadow:none!important}
-.status{color:#aaa;font-size:14px;margin-top:20px}
-@media(max-width:900px){.movie-row{grid-template-columns:repeat(5,105px)}}@media(max-width:600px){.header{height:320px;padding:15px}.header h1 img{max-width:240px;max-height:70px}.content{margin-top:320px;padding:12px}.movie-row{grid-template-columns:repeat(3,105px);gap:10px}}
 
-/* MISMO TAMAÑO Y DISTRIBUCIÓN DE CARÁTULAS QUE ALLDEBRID */
+
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+body{-webkit-tap-highlight-color:transparent}
+
+.header{
+position:fixed;top:0;left:0;width:100%;height:320px;
+background:#000 center/cover no-repeat;
+display:flex;align-items:center;padding:20px;overflow:hidden;z-index:10
+}
+.header:before{
+content:"";position:absolute;inset:0;
+background:linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.15) 65%,transparent),
+linear-gradient(to bottom,transparent 25%,#000 100%);
+pointer-events:none
+}
+.header-info{position:relative;z-index:2;max-width:500px;width:100%}
+.header-info img{max-width:300px;max-height:80px;display:block;object-fit:contain;object-position:left;margin-bottom:12px}
+.header h1{font-size:26px;margin:0 0 8px}
+.details{font-size:13px;font-weight:bold;margin:5px 0;line-height:1.6}
+.overview{font-size:12px;line-height:1.45;max-width:450px;max-height:90px;overflow:auto;margin:8px 0 0}
+
+.content{padding:20px;margin-top:320px;min-height:200px}
+.movie-row{display:grid;grid-template-columns:repeat(8,105px);gap:12px;margin-top:15px}
+.movie{display:block;width:105px;height:160px;cursor:pointer;outline:none;text-decoration:none;overflow:hidden}
+.movie[hidden]{display:none!important}
+.movie img{width:105px;height:160px;object-fit:cover;display:block;border:3px solid transparent}
+.movie.selected img,.movie:focus-visible img{border-color:#e50914}
+.movie,.movie:focus,.movie:focus-visible{outline:none!important;box-shadow:none!important;background:transparent!important}
+
+.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:1001}
+.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.search-button svg{width:26px;height:26px;fill:#fff}
+.search-button:focus{transform:scale(1.3);outline:none}
+.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:#111;color:#fff;outline:none;opacity:0;pointer-events:none;transition:.2s}
+.search-input.active{width:220px;padding:9px 12px;border:1px solid #777;opacity:1;pointer-events:auto}
+
+.season-row{display:none;margin-bottom:24px}
+.season-title{font-size:18px;font-weight:bold;margin:0 0 10px}
+.episodes-list{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:8px}
+.episodes-list::-webkit-scrollbar{display:none}
+.episode-thumb{
+position:relative;flex:0 0 auto;width:220px;height:130px;
+cursor:pointer;overflow:hidden;border:3px solid transparent;
+border-radius:4px;background:transparent;text-decoration:none;
+outline:none!important;box-shadow:none!important
+}
+.episode-thumb img{width:100%;height:124px;object-fit:cover;display:block}
+.episode-thumb.selected,.episode-thumb:focus{border-color:#e50914!important}
+.episode-thumb img.placeholder{object-fit:contain;background:#171717}
+.status{color:#aaa;padding:10px 0;font-size:14px}
+
+@media(max-width:900px){.movie-row{grid-template-columns:repeat(5,105px)}}
+@media(max-width:600px){
+.header{height:260px;padding:15px}
+.header-info img{max-width:220px;max-height:65px}
+.header h1{font-size:21px}
+.overview{font-size:11px;max-height:65px}
+.content{margin-top:260px;padding:15px}
+.movie-row{grid-template-columns:repeat(3,105px);gap:10px}
+.episode-thumb{width:180px;height:104px}
+.episode-thumb img{height:98px}
+.search-container{right:15px;top:15px}
+.search-input.active{width:170px}
+}
+
+/* CARATULAS GRANDES - DISEÑO ADAPTABLE */
+.movie-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:18px;
+  align-items:start;
+}
+.movie-row .movie{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:2 / 3;
+}
+.movie-row .movie img{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:2 / 3;
+  object-fit:cover;
+}
+@media (min-width:1400px){
+  .movie-row{gap:20px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (max-width:900px){
+  .movie-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+}
+@media (max-width:600px){
+  .movie-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+}
+
+
+/* CABECERA EN SU PROPIO ESPACIO Y FONDO DE RESPALDO */
+.header{
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  width:100%;
+  height:320px!important;
+  min-height:320px;
+  box-sizing:border-box;
+  flex-shrink:0;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+.content{
+  margin-top:0!important;
+  position:relative;
+  z-index:1;
+}
+.header-info{
+  width:min(560px,72%);
+  max-width:560px;
+  max-height:calc(100% - 28px);
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.header-info img,
+.header h1 img{
+  display:block;
+  width:auto;
+  max-width:min(390px,68vw);
+  max-height:96px;
+  object-fit:contain;
+  object-position:left center;
+}
+.header h1{line-height:1.15;overflow-wrap:anywhere}
+.details{line-height:1.45}
+.overview{
+  max-width:520px;
+  max-height:76px;
+  overflow:auto;
+  line-height:1.4;
+}
+.header:not(.has-banner){
+  background-color:#000!important;
+  background-image:none!important;
+}
+.header:not(.has-banner)::before,
+.header:not(.has-banner):before{
+  background:none!important;
+}
+.header:not(.has-banner) .header-info,
+.header:not(.has-banner) .header-info h1,
+.header:not(.has-banner) .header-info h2,
+.header:not(.has-banner) .header-info .details,
+.header:not(.has-banner) .header-info .overview,
+.header:not(.has-banner) #info,
+.header:not(.has-banner) #info h1,
+.header:not(.has-banner) #info .details,
+.header:not(.has-banner) #info .overview{
+  color:#fff!important;
+}
+.header:not(.has-banner) .header-info img,
+.header:not(.has-banner) h1 img{filter:none;}
+@media(max-width:900px){
+  .header-info{width:min(560px,82%)}
+  .header-info img,.header h1 img{max-width:min(330px,76vw);max-height:82px}
+  .overview{max-height:64px}
+}
+@media(max-width:600px){
+  .header{
+    height:280px!important;
+    min-height:280px;
+    padding:14px!important;
+  }
+  .header-info{width:82%;max-height:calc(100% - 20px)}
+  .header-info img,.header h1 img{max-width:min(260px,76vw);max-height:66px}
+  .header h1{font-size:clamp(19px,5vw,23px)}
+  .details{font-size:12px}
+  .overview{font-size:11px;max-height:54px}
+}
+
+
+/* AJUSTE: CABECERA FIJA Y CARATULAS COMPACTAS */
+.header{
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  height:320px!important;
+  min-height:320px!important;
+  z-index:999!important;
+  box-sizing:border-box;
+}
+.content{
+  margin-top:320px!important;
+  position:relative;
+  z-index:1;
+}
+.movie-row{
+  display:grid!important;
+  grid-template-columns:repeat(8,105px)!important;
+  gap:12px!important;
+  align-items:start;
+}
+.movie-row .movie{
+  display:block!important;
+  width:105px!important;
+  min-width:105px!important;
+  max-width:105px!important;
+  height:160px!important;
+  aspect-ratio:auto!important;
+}
+.movie-row .movie img{
+  display:block!important;
+  width:105px!important;
+  height:160px!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+}
+@media(max-width:900px){
+  .movie-row{grid-template-columns:repeat(5,105px)!important;gap:12px!important}
+}
+@media(max-width:600px){
+  .header{height:320px!important;min-height:320px!important}
+  .content{margin-top:320px!important}
+  .movie-row{grid-template-columns:repeat(3,105px)!important;gap:10px!important}
+}
+
+
+/* AJUSTE: 7 CARATULAS POR FILA Y UN POCO MAS GRANDES */
 .movie-row{
   grid-template-columns:repeat(7,130px)!important;
   gap:13px!important;
@@ -41,9 +262,11 @@
     height:auto!important;
     aspect-ratio:2 / 3!important;
   }
-  .movie-row .movie img{width:100%!important;height:100%!important}
+  .movie-row .movie img{
+    width:100%!important;
+    height:100%!important;
+  }
 }
-
 
 /* SINOPSIS COMPLETA EN LA CABECERA: el texto no se recorta.
    Si no cabe en la altura del banner, la zona informativa permite desplazarse. */
@@ -67,6 +290,9 @@
   overflow-wrap:anywhere;
 }
 
+
+/* El filtrado del buscador debe prevalecer sobre los display:block!important de las tarjetas */
+.movie-row .movie[hidden]{display:none!important}
 
  
  /* CARÁTULAS REDONDEADAS Y MARCO ROJO DE SELECCIÓN */
@@ -93,7 +319,7 @@
   background-size:cover!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;
-  position:fixed!important;top:0!important;left:0!important;
+  position:relative!important;
   z-index:0!important;
   overflow:hidden!important;
   align-items:flex-start!important;
@@ -118,7 +344,7 @@
 .content{
   position:relative!important;
   z-index:1!important;
-  margin-top:320px!important;
+  margin-top:-200px!important;
 }
 @media(max-width:600px){
   .header::before,
@@ -136,58 +362,436 @@
     left:15px!important;
   }
   .content{
-    margin-top:320px!important;
+    margin-top:-110px!important;
   }
 }
-
-/* Pantalla de episodios igual a ALLDEBRID-SERIES */
-.movie-row.detail-mode{display:block!important;grid-template-columns:none!important;transform:none!important;margin:0!important;padding:0 0 24px!important;width:100%!important}
-.movie-row.detail-mode .season-row{display:none;margin:0 0 24px!important;width:100%!important}
-.movie-row.detail-mode .season-title{font-size:18px!important;font-weight:700!important;margin:0 0 10px!important}
-.movie-row.detail-mode .episodes-list{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-behavior:smooth!important;scrollbar-width:none!important;padding-bottom:8px!important;width:100%!important}
-.movie-row.detail-mode .episodes-list::-webkit-scrollbar{display:none!important}
-.movie-row.detail-mode .episode-thumb{position:relative!important;display:block!important;flex:0 0 auto!important;width:220px!important;min-width:220px!important;height:130px!important;cursor:pointer!important;overflow:hidden!important;border:3px solid transparent!important;border-radius:4px!important;background:transparent!important;text-decoration:none!important;outline:none!important;box-shadow:none!important}
-.movie-row.detail-mode .episode-thumb img{width:100%!important;height:124px!important;object-fit:cover!important;display:block!important;border:0!important;border-radius:0!important}
-.movie-row.detail-mode .episode-quality{position:absolute!important;left:8px!important;top:8px!important;z-index:2!important;padding:4px 7px!important;border-radius:4px!important;background:rgba(0,0,0,.82)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1!important;pointer-events:none!important;text-shadow:0 1px 2px #000!important}
-.movie-row.detail-mode .episode-duration{position:absolute!important;right:8px!important;bottom:8px!important;z-index:2!important;padding:4px 7px!important;border-radius:4px!important;background:rgba(0,0,0,.78)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1!important;pointer-events:none!important;text-shadow:0 1px 2px #000!important}
-.movie-row.detail-mode .episode-thumb.selected,.movie-row.detail-mode .episode-thumb:focus{border-color:#e50914!important}
-.movie-row.detail-mode .episode-thumb img.placeholder{object-fit:contain!important;background:#171717!important}
-.content:has(.movie-row.detail-mode){margin-top:320px!important}
-.header:has(+.content .movie-row.detail-mode){height:320px!important;min-height:320px!important}
-@media(max-width:600px){
- .movie-row.detail-mode .episode-thumb{width:180px!important;min-width:180px!important;height:104px!important}
- .movie-row.detail-mode .episode-thumb img{height:98px!important}
- .content:has(.movie-row.detail-mode){margin-top:260px!important}
- .header:has(+.content .movie-row.detail-mode){height:260px!important;min-height:260px!important}
+</style>
+<style id="sharktv-alldebrid-mobile-portrait-layout-fix">
+/* Igualar el flujo móvil vertical: el banner acompaña al documento y el catálogo empieza inmediatamente debajo. */
+@media screen and (max-width:600px) and (orientation:portrait){
+  .header{
+    position:relative!important;
+    top:auto!important;left:auto!important;right:auto!important;
+    width:100%!important;height:430px!important;min-height:430px!important;
+    z-index:1!important;flex-shrink:0!important;
+  }
+  .header-info,#header-info{
+    position:absolute!important;
+    top:160px!important;left:15px!important;right:15px!important;
+    transform:translateY(-50%)!important;
+    max-height:calc(100% - 24px)!important;
+    box-sizing:border-box!important;
+  }
+  .content{
+    position:relative!important;z-index:2!important;
+    margin-top:0!important;padding:12px!important;
+    min-height:0!important;
+  }
+  .movie-row,#movie-row,#series-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;grid-auto-rows:auto!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    max-height:none!important;overflow:visible!important;
+    align-content:start!important;align-items:start!important;
+    transform:none!important;margin-top:15px!important;
+    column-gap:8px!important;row-gap:14px!important;
+  }
+  .movie-row .movie{
+    position:relative!important;inset:auto!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:0!important;aspect-ratio:2/3!important;
+    margin:0!important;transform:none!important;
+  }
+  .movie-row .movie img{
+    display:block!important;width:100%!important;height:100%!important;
+    max-width:none!important;object-fit:cover!important;
+  }
+}
+</style>
+<style id="shark-resume-quiet-mode-style">
+html.shark-resume-quiet-mode body > *:not(script):not(style){
+  visibility:hidden!important;
+}
+html.shark-resume-quiet-mode body::after{
+  content:'Preparando reproducción…';
+  position:fixed;
+  inset:0;
+  z-index:2147483647;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:#080b12;
+  color:#fff;
+  font:600 20px/1.4 system-ui,sans-serif;
+  visibility:visible!important;
 }
 </style>
 <style>
-.search-container[hidden]{display:none!important}
-.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:1001}
-.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.search-button svg{width:26px;height:26px;fill:#fff}
-.search-button:focus{transform:scale(1.3);outline:none}
-.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:#111;color:#fff;outline:none;opacity:0;pointer-events:none;transition:.2s}
-.search-input.active{width:220px;padding:9px 12px;border:1px solid #777;opacity:1;pointer-events:auto}
+/* Ajuste fino de altura y separación horizontal de carátulas */
+.movie-row{transform:translateY(-16px)!important;column-gap:24px!important}
+@media(max-width:900px) and (min-width:601px){.movie-row{column-gap:20px!important}}
+@media(max-width:600px){.movie-row{column-gap:20px!important}}
 </style>
-<style id="sharktv-series-logo-match-alldebrid">
-/* Logo del banner con las mismas medidas y acabado que ALLDEBRID-SERIES */
-#title img{
-  display:block!important;
-  width:auto!important;
-  height:auto!important;
-  max-width:300px!important;
-  max-height:80px!important;
-  object-fit:contain!important;
-  object-position:left center!important;
-  margin:0 0 12px 0!important;
+<style>
+/* Evita que la barra inferior del dispositivo tape las carátulas */
+.movie-row{transform:translateY(-120px)!important}
+@media(max-width:900px){.movie-row{transform:translateY(-70px)!important}}
+</style>
+<style>
+/* Reducción ligera del tamaño de las carátulas */
+.movie-row .movie{width:135px!important;min-width:135px!important;max-width:135px!important;height:187px!important}
+.movie-row .movie img{width:135px!important;height:187px!important;max-width:135px!important;object-fit:cover!important}
+@media(max-width:900px) and (min-width:601px){
+ .movie-row .movie{width:125px!important;min-width:125px!important;max-width:125px!important;height:173px!important}
+ .movie-row .movie img{width:125px!important;height:173px!important;max-width:125px!important}
 }
 @media(max-width:600px){
-  #title img{
-    max-width:220px!important;
-    max-height:65px!important;
-    margin-bottom:12px!important;
+ .movie-row .movie{width:100%!important;min-width:0!important;max-width:135px!important;height:auto!important;aspect-ratio:135/187!important}
+ .movie-row .movie img{width:100%!important;height:100%!important;max-width:135px!important;object-fit:cover!important}
+}
+</style>
+<style id="sharktv-mobile-portrait-reference">
+@media screen and (max-width:600px) and (orientation:portrait){
+  .header::before,.header:before{
+    background:
+      linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
+      linear-gradient(to bottom,rgba(0,0,0,.12) 48%,rgba(0,0,0,.58) 74%,#000 100%)!important;
   }
+  .header{
+    height:430px!important;
+    min-height:430px!important;
+    padding:15px!important;
+    background-position:center center!important;
+    background-size:cover!important;
+    background-repeat:no-repeat!important;
+  }
+  .header-info,#header-info{
+    position:absolute!important;
+    top:160px!important;
+    left:15px!important;
+    right:15px!important;
+    transform:translateY(-50%)!important;
+    z-index:2!important;
+    width:auto!important;
+    max-width:500px!important;
+    max-height:calc(100% - 24px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    box-sizing:border-box!important;
+  }
+  .header-info img,.header h1 img,#header-info img{
+    display:block!important;
+    width:auto!important;
+    max-width:min(240px,76vw)!important;
+    max-height:70px!important;
+    object-fit:contain!important;
+    object-position:left center!important;
+  }
+  .header h1,#header-info h1{margin:0!important}
+  .details,#header-info .details{
+    font-size:14px!important;
+    font-weight:bold!important;
+    margin:10px 0!important;
+    line-height:1.7!important;
+    max-width:480px!important;
+  }
+  .overview,#header-info .overview{
+    display:block!important;
+    font-size:12px!important;
+    line-height:1.45!important;
+    max-width:450px!important;
+    max-height:none!important;
+    height:auto!important;
+    overflow:visible!important;
+    margin:8px 0 0!important;
+    white-space:normal!important;
+    -webkit-line-clamp:unset!important;
+    line-clamp:unset!important;
+  }
+  .content{
+    margin-top:320px!important;
+    padding:12px!important;
+    position:relative!important;
+    z-index:1!important;
+  }
+  .search-container{right:15px!important;top:15px!important}
+  .search-input.active{width:170px!important}
+  .movie-row,#movie-row,#series-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    grid-auto-rows:auto!important;
+    gap:14px 8px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    align-content:start!important;
+    align-items:start!important;
+    transform:none!important;
+    padding-bottom:18px!important;
+  }
+  .movie-row .movie,#movie-row .movie,#series-grid .movie{
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:2/3!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  .movie-row .movie img,#movie-row .movie img,#series-grid .movie img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    object-fit:cover!important;
+  }
+  .movie-row .movie,#movie-row .movie,#series-grid .movie{transition:none!important}
+}
+</style>
+<style id="sharktv-alldebrid-mobile-match-peliculas">
+/* Réplica del comportamiento móvil vertical de PELICULAS: banner fijo, catálogo con margen superior de 320px. */
+@media screen and (max-width:600px) and (orientation:portrait){
+ .header{position:fixed!important;top:0!important;left:0!important;right:auto!important;width:100%!important;height:430px!important;min-height:430px!important;padding:15px!important;z-index:999!important;overflow:hidden!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;}
+ .header-info,#header-info{position:absolute!important;top:160px!important;left:15px!important;right:15px!important;transform:translateY(-50%)!important;z-index:2!important;width:auto!important;max-width:500px!important;max-height:calc(100% - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;}
+ .header-info img,.header h1 img,#header-info img{display:block!important;width:auto!important;max-width:min(240px,76vw)!important;max-height:70px!important;object-fit:contain!important;object-position:left center!important;}
+ .header h1,#header-info h1{margin:0!important;}
+ .details,#header-info .details{font-size:14px!important;font-weight:bold!important;margin:10px 0!important;line-height:1.7!important;max-width:480px!important;}
+ .overview,#header-info .overview{display:block!important;font-size:12px!important;line-height:1.45!important;max-width:450px!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:8px 0 0!important;white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;}
+ .content{margin-top:320px!important;padding:12px!important;position:relative!important;z-index:1!important;min-height:200px!important;}
+ .search-container{right:15px!important;top:15px!important;}
+ .search-input.active{width:170px!important;}
+ .movie-row,#movie-row,#series-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;gap:14px 8px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-content:start!important;align-items:start!important;transform:none!important;margin-top:15px!important;padding-bottom:18px!important;}
+ .movie-row .movie{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:2/3!important;margin:0!important;transform:none!important;}
+ .movie-row .movie img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;}
+}
+</style>
+<style id="sharktv-mobile-show-all-seasons">
+/* En móvil vertical se muestran todas las temporadas, no solo la seleccionada */
+@media screen and (orientation:portrait){
+  #series-container .season-row{display:block!important;visibility:visible!important;}
+  .season-title{display:block!important;}
+  .episodes-list{display:flex!important;visibility:visible!important;}
+}
+</style>
+<style>
+/* Menor separación horizontal entre carátulas */
+.movie-row{column-gap:8px!important}
+@media(max-width:900px){.movie-row{column-gap:8px!important}}
+@media(max-width:600px){.movie-row{column-gap:7px!important}}
+</style>
+<style>
+/* Las carátulas que quedan atrás se desvanecen; reaparecen al retroceder */
+</style>
+<style>
+/* Mantener una sola fila de carátulas visible; las flechas verticales cambian la fila dentro del mismo espacio. */
+.movie-row{
+  height:var(--shark-row-height,180px)!important;
+  max-height:var(--shark-row-height,180px)!important;
+  overflow-x:visible!important;
+  overflow-y:hidden!important;
+  align-content:start!important;
+  scroll-behavior:auto!important;
+  scrollbar-width:none!important;
+}
+.movie-row::-webkit-scrollbar{display:none!important}
+.movie-row{transform:translateY(-24px)!important}
+</style>
+<style>
+/* TV y tablet: 6 carátulas. Móvil: 3. */
+.movie-row{grid-template-columns:repeat(6,130px)!important;gap:20px!important}
+.movie-row .movie{width:130px!important;min-width:130px!important;max-width:130px!important}
+
+@media(max-width:600px){
+ .movie-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+ .movie-row .movie{width:100%!important;min-width:0!important;max-width:130px!important;height:auto!important;aspect-ratio:2/3!important}
+ .movie-row .movie img{width:100%!important;height:100%!important}
+}
+</style>
+<style>
+/* La primera carátula muestra el banner al iniciar, pero sin marco rojo. */
+.movie.shark-no-initial-frame img{border-color:transparent!important}
+
+/* Aumento ligero del tamaño de las carátulas */
+.movie-row .movie,
+.movie-row .movie img{width:140px!important;max-width:140px!important}
+.movie-row .movie{height:194px!important;min-width:140px!important}
+.movie-row .movie img{height:194px!important}
+@media(max-width:900px) and (min-width:601px){
+ .movie-row .movie,.movie-row .movie img{width:130px!important;max-width:130px!important}
+ .movie-row .movie{height:180px!important;min-width:130px!important}
+ .movie-row .movie img{height:180px!important}
+}
+@media(max-width:600px){
+ .movie-row .movie{width:100%!important;min-width:0!important;max-width:140px!important;height:auto!important;aspect-ratio:130/180!important}
+ .movie-row .movie img{width:100%!important;height:100%!important;max-width:140px!important}
+}
+</style>
+<style id="sharktv-mobile-portrait-grid">
+/* Solo móvil en vertical: catálogo en cuadrícula de 3 columnas, sin apilar carátulas. */
+@media screen and (max-width:600px) and (orientation:portrait){
+  .movie-row{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-rows:auto!important;
+    grid-auto-flow:row!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    align-content:start!important;
+    align-items:start!important;
+    transform:none!important;
+    column-gap:8px!important;
+    row-gap:14px!important;
+    padding-bottom:18px!important;
+  }
+  .movie-row .movie{
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:2/3!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  .movie-row .movie img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    object-fit:cover!important;
+  }
+}
+</style>
+<style id="sharktv-mobile-first-row-fade">
+@media screen and (max-width:600px) and (orientation:portrait){
+ .movie-row .movie{transition:opacity .12s linear,transform .12s linear!important}
+}
+</style>
+<style id="sharktv-alldebrid-background-like-peliculas">
+/* Móvil vertical: banner como fondo detrás del contenido, igual que PELICULAS. */
+@media screen and (max-width:600px) and (orientation:portrait){
+ .header{position:fixed!important;top:0!important;left:0!important;right:auto!important;width:100%!important;height:430px!important;min-height:430px!important;padding:15px!important;z-index:0!important;overflow:hidden!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;align-items:flex-start!important;}
+ .header::before,.header:before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),linear-gradient(to bottom,rgba(0,0,0,.12) 48%,rgba(0,0,0,.58) 74%,#000 100%)!important;pointer-events:none!important;z-index:1!important;}
+ .header-info,#header-info{position:absolute!important;top:160px!important;left:15px!important;right:15px!important;transform:translateY(-50%)!important;z-index:2!important;width:auto!important;max-width:500px!important;max-height:calc(100% - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;}
+ .header-info img,.header h1 img,#header-info img{display:block!important;width:auto!important;max-width:min(240px,76vw)!important;max-height:70px!important;object-fit:contain!important;object-position:left center!important;}
+ .header h1,#header-info h1{margin:0!important;}
+ .details,#header-info .details{font-size:14px!important;font-weight:bold!important;margin:10px 0!important;line-height:1.7!important;max-width:480px!important;}
+ .overview,#header-info .overview{display:block!important;font-size:12px!important;line-height:1.45!important;max-width:450px!important;max-height:none!important;height:auto!important;overflow:visible!important;margin:8px 0 0!important;white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;}
+ .content{margin-top:320px!important;padding:12px!important;position:relative!important;z-index:1!important;min-height:200px!important;}
+ .search-container{right:15px!important;top:15px!important;z-index:1000!important;}
+ .search-input.active{width:170px!important;}
+ .movie-row,#movie-row,#series-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;gap:14px 8px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-content:start!important;align-items:start!important;transform:none!important;margin-top:0!important;padding-bottom:18px!important;}
+ .movie-row .movie,#movie-row .movie,#series-grid .movie{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:2/3!important;margin:0!important;transform:none!important;transition:none!important;}
+ .movie-row .movie img,#movie-row .movie img,#series-grid .movie img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;}
+}
+</style>
+<style>
+/* Centrar la fila de carátulas respecto al banner */
+.movie-row,#movie-row,#series-grid{
+  justify-content:center!important;
+  justify-items:center!important;
+}
+</style>
+<style>
+/* Alinear el texto del banner con la primera caratula visible */
+.header-info,#header-info{
+  left:var(--banner-info-left,15px)!important;
+  right:15px!important;
+}
+</style>
+<style>
+/* Oscurecimiento ligeramente mayor y degradado horizontal mas extendido */
+.header.has-banner::before,.header.has-banner:before{
+  background:
+    linear-gradient(to right,rgba(0,0,0,.94) 0%,rgba(0,0,0,.64) 42%,transparent 100%),
+    linear-gradient(to bottom,rgba(0,0,0,.18) 42%,rgba(0,0,0,.68) 68%,#000 100%)!important;
+}
+@media(max-width:900px){
+  .header.has-banner::before,.header.has-banner:before{
+    background:
+      linear-gradient(to right,rgba(0,0,0,.94) 0%,rgba(0,0,0,.64) 42%,transparent 100%),
+      linear-gradient(to bottom,rgba(0,0,0,.18) 48%,rgba(0,0,0,.68) 74%,#000 100%)!important;
+  }
+}
+</style>
+<style>
+/* Un poco mas de oscuridad y degradado horizontal ligeramente mas extendido */
+.header.has-banner::before,.header.has-banner:before{
+ background:
+  linear-gradient(to right,rgba(0,0,0,.96) 0%,rgba(0,0,0,.70) 48%,transparent 100%),
+  linear-gradient(to bottom,rgba(0,0,0,.22) 42%,rgba(0,0,0,.72) 68%,#000 100%)!important;
+}
+@media(max-width:900px){
+ .header.has-banner::before,.header.has-banner:before{
+  background:
+   linear-gradient(to right,rgba(0,0,0,.96) 0%,rgba(0,0,0,.70) 48%,transparent 100%),
+   linear-gradient(to bottom,rgba(0,0,0,.22) 48%,rgba(0,0,0,.72) 74%,#000 100%)!important;
+ }
+}
+</style>
+<style>
+/* Icono VLC junto a los datos del banner */
+.vlc-source-icon{
+  display:inline-block!important;
+  width:17px!important;
+  height:20px!important;
+  margin-left:3px!important;
+  vertical-align:-5px!important;
+  flex:none!important;
+}
+</style>
+<style id="hide-youtube-vlc-banner-badges">
+/* Ocultar distintivos de YouTube y VLC en la información del banner */
+#info .youtube-source-icon,
+#info .vlc-source-icon,
+#header-info .youtube-source-icon,
+#header-info .vlc-source-icon{
+  display:none!important;
+}
+</style>
+<style id="alldebrid-series-youtube-shortcut">
+.movie-row .movie.youtube-catalog-card{
+  position:relative!important;display:block!important;box-sizing:border-box!important;
+  width:140px!important;min-width:140px!important;max-width:140px!important;
+  height:194px!important;min-height:194px!important;max-height:194px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;
+  overflow:hidden!important;outline:none!important;box-shadow:none!important;
+  background:linear-gradient(145deg,#292929 0%,#080808 100%)!important;
+  text-decoration:none!important;
+}
+.movie-row .movie.youtube-catalog-card .youtube-catalog-artwork{
+  position:absolute!important;inset:0!important;box-sizing:border-box!important;
+  width:100%!important;height:100%!important;padding:12px 6px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;overflow:hidden!important;
+  border:0!important;border-radius:12px!important;
+  background:radial-gradient(ellipse at center,#343434 0%,#111 72%,#080808 100%)!important;
+}
+.movie-row .movie.youtube-catalog-card .youtube-catalog-artwork svg{
+  display:block!important;width:58%!important;max-width:84px!important;max-height:65px!important;height:auto!important;
+}
+.movie-row .movie.youtube-catalog-card .youtube-catalog-artwork span{
+  display:block!important;max-width:100%!important;color:#fff!important;font-size:13px!important;
+  line-height:1.2!important;font-weight:800!important;letter-spacing:.3px!important;text-align:center!important;
+}
+.movie-row .movie.youtube-catalog-card.selected,
+.movie-row .movie.youtube-catalog-card:focus-visible{border:3px solid #e50914!important;outline:none!important;box-shadow:none!important}
+@media(max-width:900px) and (min-width:601px){
+ .movie-row .movie.youtube-catalog-card{width:125px!important;min-width:125px!important;max-width:125px!important;height:173px!important;min-height:173px!important;max-height:173px!important}
+}
+@media(max-width:600px){
+ .movie-row .movie.youtube-catalog-card{width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important}
 }
 </style>
 </head><body>
@@ -651,30 +1255,9 @@ async function startSharkTV(){
   }));
 }
 startSharkTV();
-</script><style>
-/* Ajuste fino de altura y separación horizontal de carátulas */
-.movie-row{transform:translateY(-16px)!important;column-gap:24px!important}
-@media(max-width:900px) and (min-width:601px){.movie-row{column-gap:20px!important}}
-@media(max-width:600px){.movie-row{column-gap:20px!important}}
-</style>
-<style>
-/* Evita que la barra inferior del dispositivo tape las carátulas */
-.movie-row{transform:translateY(-120px)!important}
-@media(max-width:900px){.movie-row{transform:translateY(-70px)!important}}
-</style>
-<style>
-/* Reducción ligera del tamaño de las carátulas */
-.movie-row .movie{width:135px!important;min-width:135px!important;max-width:135px!important;height:187px!important}
-.movie-row .movie img{width:135px!important;height:187px!important;max-width:135px!important;object-fit:cover!important}
-@media(max-width:900px) and (min-width:601px){
- .movie-row .movie{width:125px!important;min-width:125px!important;max-width:125px!important;height:173px!important}
- .movie-row .movie img{width:125px!important;height:173px!important;max-width:125px!important}
-}
-@media(max-width:600px){
- .movie-row .movie{width:100%!important;min-width:0!important;max-width:135px!important;height:auto!important;aspect-ratio:135/187!important}
- .movie-row .movie img{width:100%!important;height:100%!important;max-width:135px!important;object-fit:cover!important}
-}
-</style>
+</script>
+
+
 <script>
 /* Ajusta la altura de la fila al cargar, sin seleccionar ni enfocar ninguna carátula. */
 (function(){
@@ -694,109 +1277,7 @@ startSharkTV();
 </script>
 
 
-<style id="sharktv-mobile-portrait-reference">
-@media screen and (max-width:600px) and (orientation:portrait){
-  .header::before,.header:before{
-    background:
-      linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
-      linear-gradient(to bottom,rgba(0,0,0,.12) 48%,rgba(0,0,0,.58) 74%,#000 100%)!important;
-  }
-  .header{
-    height:430px!important;
-    min-height:430px!important;
-    padding:15px!important;
-    background-position:center center!important;
-    background-size:cover!important;
-    background-repeat:no-repeat!important;
-  }
-  .header-info,#header-info{
-    position:absolute!important;
-    top:160px!important;
-    left:15px!important;
-    right:15px!important;
-    transform:translateY(-50%)!important;
-    z-index:2!important;
-    width:auto!important;
-    max-width:500px!important;
-    max-height:calc(100% - 24px)!important;
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
-    box-sizing:border-box!important;
-  }
-  .header-info img,.header h1 img,#header-info img{
-    display:block!important;
-    width:auto!important;
-    max-width:min(240px,76vw)!important;
-    max-height:70px!important;
-    object-fit:contain!important;
-    object-position:left center!important;
-  }
-  .header h1,#header-info h1{margin:0!important}
-  .details,#header-info .details{
-    font-size:14px!important;
-    font-weight:bold!important;
-    margin:10px 0!important;
-    line-height:1.7!important;
-    max-width:480px!important;
-  }
-  .overview,#header-info .overview{
-    display:block!important;
-    font-size:12px!important;
-    line-height:1.45!important;
-    max-width:450px!important;
-    max-height:none!important;
-    height:auto!important;
-    overflow:visible!important;
-    margin:8px 0 0!important;
-    white-space:normal!important;
-    -webkit-line-clamp:unset!important;
-    line-clamp:unset!important;
-  }
-  .content{
-    margin-top:320px!important;
-    padding:12px!important;
-    position:relative!important;
-    z-index:1!important;
-  }
-  
-  .search-input.active{width:170px!important}
-  .movie-row,#movie-row,#series-grid{
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    grid-auto-flow:row!important;
-    grid-auto-rows:auto!important;
-    gap:14px 8px!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:visible!important;
-    align-content:start!important;
-    align-items:start!important;
-    transform:none!important;
-    padding-bottom:18px!important;
-  }
-  .movie-row .movie,#movie-row .movie,#series-grid .movie{
-    position:relative!important;
-    inset:auto!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:none!important;
-    height:auto!important;
-    min-height:0!important;
-    aspect-ratio:2/3!important;
-    margin:0!important;
-    transform:none!important;
-  }
-  .movie-row .movie img,#movie-row .movie img,#series-grid .movie img{
-    display:block!important;
-    width:100%!important;
-    height:100%!important;
-    max-width:none!important;
-    object-fit:cover!important;
-  }
-  .movie-row .movie,#movie-row .movie,#series-grid .movie{transition:none!important}
-}
-</style>
+
 
 <script id="SHARKTV_CONTINUE_INTEGRATION_V1">
 (function(){
@@ -845,199 +1326,25 @@ startSharkTV();
 })();
 </script>
 
-<style id="sharktv-series-interface-mirror-alldebrid">
-/* Espejo de la interfaz final de ALLDEBRID-SERIES: cabecera */
-.header{
- position:fixed!important;top:0!important;left:0!important;right:0!important;
- width:100%!important;height:320px!important;min-height:320px!important;
- z-index:999!important;box-sizing:border-box!important;
- background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
-}
-.content{margin-top:320px!important;position:relative!important;z-index:1!important}
-.header-info,.header-info-container{
- width:min(560px,72%)!important;max-width:560px!important;
- max-height:calc(100% - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;
- box-sizing:border-box!important;scrollbar-width:thin;overscroll-behavior:contain;
-}
-.header-info img,.header h1 img{
- display:block!important;width:auto!important;max-width:min(390px,68vw)!important;
- max-height:96px!important;object-fit:contain!important;object-position:left center!important;
-}
-.header h1{line-height:1.15!important;overflow-wrap:anywhere}
-.details{line-height:1.45!important}
-.overview{
- display:block!important;max-width:520px!important;max-height:none!important;height:auto!important;
- overflow:visible!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;
- -webkit-line-clamp:unset!important;line-clamp:unset!important;
-}
-.header:not(.has-banner){background-color:#000!important;background-image:none!important}
-.header:not(.has-banner)::before,.header:not(.has-banner):before{background:none!important}
-.header:not(.has-banner) .header-info,.header:not(.has-banner) .header-info h1,
-.header:not(.has-banner) .header-info h2,.header:not(.has-banner) .header-info .details,
-.header:not(.has-banner) .header-info .overview,.header:not(.has-banner) #info,
-.header:not(.has-banner) #info h1,.header:not(.has-banner) #info .details,
-.header:not(.has-banner) #info .overview{color:#fff!important}
-.header:not(.has-banner) .header-info img,.header:not(.has-banner) h1 img{
- filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.45));
-}
-@media(max-width:900px){
- .header-info{width:min(560px,82%)!important}
- .header-info img,.header h1 img{max-width:min(330px,76vw)!important;max-height:82px!important}
-}
-@media(max-width:600px){
- .header{height:260px!important;min-height:260px!important;padding:15px!important}
- .content{margin-top:260px!important;padding:15px!important}
- .header-info{width:82%!important;max-height:calc(100% - 20px)!important}
- .header-info img,.header h1 img{max-width:min(260px,76vw)!important;max-height:66px!important}
- .header h1{font-size:clamp(19px,5vw,23px)!important}
- .details{font-size:12px!important}
- .overview{font-size:11px!important}
-}
-/* Catálogo: mismos tamaños, columnas y separación que ALLDEBRID-SERIES */
-.movie-row:not(.detail-mode){
- display:grid!important;grid-template-columns:repeat(7,120px)!important;
- grid-auto-rows:180px!important;gap:13px!important;height:auto!important;
- min-height:0!important;max-height:none!important;overflow:visible!important;align-items:start!important;
-}
-.movie-row:not(.detail-mode) .movie[data-kind="series"]{
- position:relative!important;display:block!important;box-sizing:border-box!important;
- width:120px!important;min-width:120px!important;max-width:120px!important;
- height:180px!important;min-height:180px!important;max-height:180px!important;
- aspect-ratio:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;
-}
-.movie-row:not(.detail-mode) .movie[data-kind="series"] img{
- position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;
- width:120px!important;min-width:120px!important;max-width:120px!important;
- height:180px!important;min-height:180px!important;max-height:180px!important;
- margin:0!important;padding:0!important;border:3px solid transparent!important;border-radius:0!important;
- object-fit:cover!important;object-position:center!important;background:transparent!important;box-shadow:none!important;
-}
-.movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,
-.movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{border-color:#e50914!important}
-@media(max-width:900px) and (min-width:601px){
- .movie-row:not(.detail-mode){grid-template-columns:repeat(5,120px)!important;gap:12px!important}
-}
-@media(max-width:600px){
- .movie-row:not(.detail-mode){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
- .movie-row:not(.detail-mode) .movie[data-kind="series"]{
-  width:100%!important;min-width:0!important;max-width:120px!important;height:auto!important;
-  min-height:0!important;max-height:none!important;aspect-ratio:2/3!important;
- }
- .movie-row:not(.detail-mode) .movie[data-kind="series"] img{
-  width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;
-  min-height:0!important;max-height:none!important;
- }
-}
-</style>
+
 
 </body></html>
 
-<style>
-/* Menor separación horizontal entre carátulas */
-.movie-row{column-gap:8px!important}
-@media(max-width:900px){.movie-row{column-gap:8px!important}}
-@media(max-width:600px){.movie-row{column-gap:7px!important}}
-</style>
-<style>
-/* Las carátulas que quedan atrás se desvanecen; reaparecen al retroceder */
-</style>
-
-<style>
-/* Mantener una sola fila de carátulas visible; las flechas verticales cambian la fila dentro del mismo espacio. */
-.movie-row{
-  height:var(--shark-row-height,180px)!important;
-  max-height:var(--shark-row-height,180px)!important;
-  overflow-x:visible!important;
-  overflow-y:hidden!important;
-  align-content:start!important;
-  scroll-behavior:auto!important;
-  scrollbar-width:none!important;
-}
-.movie-row::-webkit-scrollbar{display:none!important}
-.movie-row{transform:translateY(-24px)!important}
-</style>
-
-<style>
-/* TV y tablet: 6 carátulas. Móvil: 3. */
-.movie-row{grid-template-columns:repeat(6,130px)!important;gap:20px!important}
-.movie-row .movie{width:130px!important;min-width:130px!important;max-width:130px!important}
-
-@media(max-width:600px){
- .movie-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
- .movie-row .movie{width:100%!important;min-width:0!important;max-width:130px!important;height:auto!important;aspect-ratio:2/3!important}
- .movie-row .movie img{width:100%!important;height:100%!important}
-}
-</style>
-
-<style>
-/* La primera carátula muestra el banner al iniciar, pero sin marco rojo. */
-.movie.shark-no-initial-frame img{border-color:transparent!important}
-
-/* Aumento ligero del tamaño de las carátulas */
-.movie-row .movie,
-.movie-row .movie img{width:140px!important;max-width:140px!important}
-.movie-row .movie{height:194px!important;min-width:140px!important}
-.movie-row .movie img{height:194px!important}
-@media(max-width:900px) and (min-width:601px){
- .movie-row .movie,.movie-row .movie img{width:130px!important;max-width:130px!important}
- .movie-row .movie{height:180px!important;min-width:130px!important}
- .movie-row .movie img{height:180px!important}
-}
-@media(max-width:600px){
- .movie-row .movie{width:100%!important;min-width:0!important;max-width:140px!important;height:auto!important;aspect-ratio:130/180!important}
- .movie-row .movie img{width:100%!important;height:100%!important;max-width:140px!important}
-}
-</style>
-
-
-<style id="sharktv-mobile-portrait-grid">
-/* Solo móvil en vertical: catálogo en cuadrícula de 3 columnas, sin apilar carátulas. */
-@media screen and (max-width:600px) and (orientation:portrait){
-  .movie-row{
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    grid-auto-rows:auto!important;
-    grid-auto-flow:row!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:visible!important;
-    align-content:start!important;
-    align-items:start!important;
-    transform:none!important;
-    column-gap:8px!important;
-    row-gap:14px!important;
-    padding-bottom:18px!important;
-  }
-  .movie-row .movie{
-    position:relative!important;
-    inset:auto!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:none!important;
-    height:auto!important;
-    min-height:0!important;
-    aspect-ratio:2/3!important;
-    margin:0!important;
-    transform:none!important;
-  }
-  .movie-row .movie img{
-    display:block!important;
-    width:100%!important;
-    height:100%!important;
-    max-width:none!important;
-    object-fit:cover!important;
-  }
-}
-</style>
 
 
 
-<style id="sharktv-mobile-first-row-fade">
-@media screen and (max-width:600px) and (orientation:portrait){
- .movie-row .movie{transition:opacity .12s linear,transform .12s linear!important}
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
 <script id="sharktv-mobile-first-row-fade-script">
 (function(){
  const mq=window.matchMedia('(max-width:600px) and (orientation:portrait)');
@@ -1116,21 +1423,9 @@ startSharkTV();
 })();
 </script>
 
-<style>
-/* Centrar la fila de carátulas respecto al banner */
-.movie-row,#movie-row,#series-grid{
-  justify-content:center!important;
-  justify-items:center!important;
-}
-</style>
 
-<style>
-/* Alinear el texto del banner con la primera caratula visible */
-.header-info,#header-info{
-  left:var(--banner-info-left,15px)!important;
-  right:15px!important;
-}
-</style>
+
+
 <script>
 (function(){
   function alignBannerInfo(){
@@ -1160,232 +1455,25 @@ startSharkTV();
 })();
 </script>
 
-<style>
-/* Oscurecimiento ligeramente mayor y degradado horizontal mas extendido */
-.header::before,.header:before{
-  background:
-    linear-gradient(to right,rgba(0,0,0,.94) 0%,rgba(0,0,0,.64) 42%,transparent 100%),
-    linear-gradient(to bottom,rgba(0,0,0,.18) 42%,rgba(0,0,0,.68) 68%,#000 100%)!important;
-}
-@media(max-width:900px){
-  .header::before,.header:before{
-    background:
-      linear-gradient(to right,rgba(0,0,0,.94) 0%,rgba(0,0,0,.64) 42%,transparent 100%),
-      linear-gradient(to bottom,rgba(0,0,0,.18) 48%,rgba(0,0,0,.68) 74%,#000 100%)!important;
-  }
-}
-</style>
-
-<style>
-/* Un poco mas de oscuridad y degradado horizontal ligeramente mas extendido */
-.header::before,.header:before{
- background:
-  linear-gradient(to right,rgba(0,0,0,.96) 0%,rgba(0,0,0,.70) 48%,transparent 100%),
-  linear-gradient(to bottom,rgba(0,0,0,.22) 42%,rgba(0,0,0,.72) 68%,#000 100%)!important;
-}
-@media(max-width:900px){
- .header::before,.header:before{
-  background:
-   linear-gradient(to right,rgba(0,0,0,.96) 0%,rgba(0,0,0,.70) 48%,transparent 100%),
-   linear-gradient(to bottom,rgba(0,0,0,.22) 48%,rgba(0,0,0,.72) 74%,#000 100%)!important;
- }
-}
-</style>
-
-<style>
-/* Icono de origen YouTube junto a los datos del banner */
-.youtube-source-icon{
-  display:inline-block!important;
-  width:23px!important;
-  height:17px!important;
-  margin-left:3px!important;
-  vertical-align:-3px!important;
-  flex:none!important;
-}
-</style>
-
-<style id="hide-youtube-vlc-banner-badges">
-/* Ocultar distintivos de YouTube y VLC en la información del banner */
-#info .youtube-source-icon,
-#info .vlc-source-icon,
-#header-info .youtube-source-icon,
-#header-info .vlc-source-icon{
-  display:none!important;
-}
-</style>
 
 
 
 
-<style id="sharktv-series-card-fix">
-/* Carátulas sin bandas/bordes negros añadidos por el contenedor */
-.movie-row .movie{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-.movie-row .movie img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
-#back-to-series{margin:0 0 14px 4px;padding:10px 16px;border:1px solid #555;border-radius:20px;background:#171717;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
-#back-to-series[hidden]{display:none!important}
-.movie-row .episode-caption{display:block;width:100%;padding:6px 2px 2px;color:#fff;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
-.movie-row .movie[data-kind="episode"]{height:auto!important;overflow:visible!important}
-.movie-row .movie[data-kind="episode"] img{aspect-ratio:16/9!important;height:auto!important;object-fit:cover!important}
-</style>
-
-<style id="sharktv-series-selection-and-episode-info">
-.movie.selected img,.movie:focus-visible img{border-color:#e50914}
-.episode-detail-title{font-size:16px;font-weight:700;line-height:1.35;margin:10px 0 4px;color:#fff}
-.episode-detail-overview{font-size:12px;line-height:1.45;max-width:450px;margin:4px 0 0;color:#fff}
-</style>
-
-<style id="sharktv-series-red-selection-frame">
-/* La tarjeta mantiene la proporción completa del póster: sin hueco negro inferior */
-.movie-row .movie[data-kind="series"]{
-  position:relative!important;
-  height:auto!important;
-  min-height:0!important;
-  aspect-ratio:2/3!important;
-  overflow:hidden!important;
-  padding:0!important;
-  background:transparent!important;
-}
-.movie-row .movie[data-kind="series"] img{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  object-fit:cover!important;
-  object-position:center!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.movie-row .movie[data-kind="series"].selected img,
-.movie-row .movie[data-kind="series"]:focus-visible img{
-  outline:3px solid #e50914!important;
-  outline-offset:-3px!important;
-}
-</style>
 
 
-<style id="sharktv-series-full-poster-match">
-/* Mismas medidas y columnas que ALLDEBRID-SERIES */
-.movie-row:not(.detail-mode){display:grid!important;grid-template-columns:repeat(7,120px)!important;grid-auto-rows:180px!important;gap:13px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;align-items:start!important}
-.movie-row:not(.detail-mode) .movie[data-kind="series"]{position:relative!important;display:block!important;box-sizing:border-box!important;width:120px!important;min-width:120px!important;max-width:120px!important;height:180px!important;min-height:180px!important;max-height:180px!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}
-.movie-row:not(.detail-mode) .movie[data-kind="series"] img{position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;width:120px!important;min-width:120px!important;max-width:120px!important;height:180px!important;min-height:180px!important;max-height:180px!important;margin:0!important;padding:0!important;border:3px solid transparent!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;background:transparent!important;box-shadow:none!important}
-.movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,.movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{border-color:#e50914!important}
-@media(max-width:900px) and (min-width:601px){.movie-row:not(.detail-mode){grid-template-columns:repeat(5,120px)!important;gap:12px!important}}
-@media(max-width:600px){
-.movie-row:not(.detail-mode){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
-.movie-row:not(.detail-mode) .movie[data-kind="series"]{width:100%!important;min-width:0!important;max-width:120px!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important}
-.movie-row:not(.detail-mode) .movie[data-kind="series"] img{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important}
-}
-</style>
 
 
-<style id="sharktv-series-visual-match-alldebrid-series">
-/* Réplica visual de ALLDEBRID-SERIES, sin incorporar su tarjeta + CONTENIDO.
-   Se conservan el catálogo, los datos, el buscador y la navegación de SERIES. */
-@media screen and (min-width:601px){
-  .header{
-    position:relative!important;top:auto!important;left:auto!important;right:auto!important;
-    display:flex!important;width:100%!important;height:520px!important;min-height:520px!important;
-    padding:20px!important;flex-shrink:0!important;align-items:flex-start!important;
-    background-color:#000!important;background-size:cover!important;
-    background-position:center center!important;background-repeat:no-repeat!important;
-    z-index:0!important;overflow:hidden!important;
-  }
-  .header::before,.header:before{
-    content:""!important;position:absolute!important;inset:0!important;
-    background:
-      linear-gradient(to right,rgba(0,0,0,.96) 0%,rgba(0,0,0,.70) 48%,transparent 100%),
-      linear-gradient(to bottom,rgba(0,0,0,.22) 42%,rgba(0,0,0,.72) 68%,#000 100%)!important;
-    pointer-events:none!important;
-  }
-  .header-info,#info{
-    position:absolute!important;top:160px!important;left:20px!important;right:auto!important;
-    width:min(560px,72%)!important;max-width:560px!important;
-    max-height:calc(100% - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;
-    transform:translateY(-50%)!important;z-index:2!important;box-sizing:border-box!important;
-  }
-  #title img,.header h1 img{
-    display:block!important;width:auto!important;height:auto!important;
-    max-width:min(390px,68vw)!important;max-height:96px!important;
-    object-fit:contain!important;object-position:left center!important;margin:0 0 12px!important;
-  }
-  .header h1{line-height:1.15!important;overflow-wrap:anywhere!important}
-  .details{font-size:14px!important;font-weight:700!important;line-height:1.45!important;margin:8px 0!important;max-width:520px!important}
-  .overview{display:block!important;font-size:16px!important;line-height:1.4!important;
-    max-width:520px!important;max-height:none!important;height:auto!important;overflow:visible!important;
-    white-space:normal!important;-webkit-line-clamp:unset!important;line-clamp:unset!important}
-  .content{
-    position:relative!important;z-index:1!important;margin-top:-200px!important;
-    padding:20px!important;min-height:200px!important;
-  }
-  .movie-row:not(.detail-mode){
-    display:grid!important;grid-template-columns:repeat(6,140px)!important;
-    grid-auto-rows:194px!important;gap:20px!important;
-    height:var(--shark-row-height,194px)!important;max-height:var(--shark-row-height,194px)!important;
-    overflow-x:visible!important;overflow-y:hidden!important;align-content:start!important;
-    align-items:start!important;transform:translateY(-24px)!important;
-    justify-content:center!important;justify-items:center!important;
-  }
-  .movie-row:not(.detail-mode) .movie[data-kind="series"]{
-    position:relative!important;display:block!important;box-sizing:border-box!important;
-    width:140px!important;min-width:140px!important;max-width:140px!important;
-    height:194px!important;min-height:194px!important;max-height:194px!important;
-    margin:0!important;padding:0!important;overflow:hidden!important;
-    border:0!important;border-radius:12px!important;background:transparent!important;
-    box-shadow:none!important;
-  }
-  .movie-row:not(.detail-mode) .movie[data-kind="series"] img{
-    display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
-    object-fit:cover!important;object-position:center!important;border:3px solid transparent!important;
-    border-radius:12px!important;background:transparent!important;box-shadow:none!important;
-  }
-  .movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,
-  .movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{
-    border-color:#e50914!important;
-  }
-  .movie-row .movie[hidden]{display:none!important}
-}
-@media screen and (max-width:900px) and (min-width:601px){
-  .header-info,#info{width:min(560px,82%)!important}
-  #title img,.header h1 img{max-width:min(330px,76vw)!important;max-height:82px!important}
-  .overview{max-height:none!important}
-  .movie-row:not(.detail-mode){grid-template-columns:repeat(5,130px)!important;grid-auto-rows:180px!important;gap:14px!important}
-  .movie-row:not(.detail-mode) .movie[data-kind="series"]{
-    width:130px!important;min-width:130px!important;max-width:130px!important;
-    height:180px!important;min-height:180px!important;max-height:180px!important;
-  }
-}
-@media screen and (max-width:600px){
-  .header{
-    position:relative!important;top:auto!important;left:auto!important;right:auto!important;
-    height:430px!important;min-height:430px!important;padding:14px!important;
-  }
-  .header-info,#info{
-    top:160px!important;left:15px!important;right:15px!important;width:82%!important;
-    max-height:calc(100% - 20px)!important;transform:translateY(-50%)!important;
-  }
-  #title img,.header h1 img{max-width:min(260px,76vw)!important;max-height:66px!important}
-  .details{font-size:12px!important}
-  .overview{font-size:11px!important;max-height:none!important}
-  .content{margin-top:0!important;padding:12px!important;position:relative!important;z-index:1!important}
-  .movie-row:not(.detail-mode){
-    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    grid-auto-flow:row!important;grid-auto-rows:auto!important;gap:14px 8px!important;
-    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
-    overflow:visible!important;align-content:start!important;align-items:start!important;
-    transform:none!important;padding-bottom:18px!important;
-  }
-  .movie-row:not(.detail-mode) .movie[data-kind="series"]{
-    position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;
-    max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
-    aspect-ratio:2/3!important;margin:0!important;transform:none!important;
-  }
-  .movie-row:not(.detail-mode) .movie[data-kind="series"] img{
-    display:block!important;width:100%!important;height:100%!important;max-width:none!important;
-    object-fit:cover!important;
-  }
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
