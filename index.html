@@ -527,7 +527,7 @@ document.addEventListener('keydown',e=>{
  if(a===searchInput){
    if(back){e.preventDefault();closeSearch()}
    else if(up){e.preventDefault();searchButton.focus()}
-   else if(down||enter){e.preventDefault();firstCard()}
+   else if(down||enter){e.preventDefault();selectSearchResult()}
    return;
  }
  if(a===searchButton){
