@@ -520,44 +520,19 @@ function reproducirYouTube(registro){
         return;
     }
 
-    const esTVAndroid=/(Android|AFT[A-Z0-9]+|Fire TV|Silk)/i.test(navigator.userAgent);
-    if(!esTVAndroid){
+    const esAndroid=/Android|AFT[A-Z0-9]+|Fire TV|Silk/i.test(navigator.userAgent);
+    if(!esAndroid){
         window.open(videoUrl,'_blank','noopener');
         return;
     }
 
-    // YouTube primero; si no está disponible, probar SmartTube.
-    const paquetes=[
-        'com.amazon.firetv.youtube',
-        'com.google.android.youtube.tv',
-        'com.google.android.youtube',
-        'org.smarttube.stable',
-        'org.smarttube.beta',
-        'com.liskovsoft.smarttubetv.beta',
-        'com.liskovsoft.smarttubetv'
-    ];
-    let indice=0;
-    let appAbierta=false;
-
-    const marcarAppAbierta=()=>{appAbierta=true;};
-    document.addEventListener('visibilitychange',()=>{
-        if(document.visibilityState==='hidden')marcarAppAbierta();
-    },{once:true});
-    window.addEventListener('pagehide',marcarAppAbierta,{once:true});
-
-    const intentarSiguiente=()=>{
-        if(appAbierta||document.visibilityState==='hidden')return;
-        if(indice>=paquetes.length){
-            window.location.href=videoUrl;
-            return;
-        }
-        const paquete=paquetes[indice++];
-        const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
-            +'#Intent;scheme=https;package='+paquete+';end';
-        window.location.href=intent;
-        setTimeout(intentarSiguiente,1100);
-    };
-    intentarSiguiente();
+    // Un único Intent dentro del gesto del mando. Fire OS/Android abre
+    // la aplicación asociada a YouTube (YouTube o SmartTube).
+    const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)+
+        '#Intent;scheme=https;action=android.intent.action.VIEW;'+
+        'category=android.intent.category.BROWSABLE;'+
+        'S.browser_fallback_url='+encodeURIComponent(videoUrl)+';end';
+    window.location.href=intent;
 }
 
 const header=document.getElementById('header');
