@@ -1161,37 +1161,11 @@ startSharkTV();
 
 
 <style id="sharktv-series-full-poster-match">
-/* Igualar las carátulas al formato vertical de ALLDEBRID-SERIES */
-.movie-row .movie[data-kind="series"]{
-  position:relative!important;
-  display:block!important;
-  height:auto!important;
-  min-height:0!important;
-  aspect-ratio:2/3!important;
-  padding:0!important;
-  overflow:hidden!important;
-  background:transparent!important;
-}
-.movie-row .movie[data-kind="series"] img{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  max-width:none!important;
-  max-height:none!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:12px!important;
-  object-fit:cover!important;
-  object-position:center center!important;
-  background:transparent!important;
-  box-shadow:none!important;
-}
-.movie-row .movie[data-kind="series"].selected img,
-.movie-row .movie[data-kind="series"]:focus-visible img{
-  outline:3px solid #e50914!important;
-  outline-offset:-3px!important;
-}
+/* Corregir el alto de la fila: antes era menor que la carátula y la cortaba */
+.movie-row:not(.detail-mode){height:220px!important;min-height:220px!important;max-height:220px!important;overflow-y:visible!important;align-items:start!important}
+.movie-row:not(.detail-mode) .movie[data-kind="series"]{position:relative!important;display:block!important;width:140px!important;min-width:140px!important;max-width:140px!important;height:210px!important;min-height:210px!important;max-height:210px!important;aspect-ratio:2/3!important;padding:0!important;overflow:hidden!important;background:transparent!important}
+.movie-row:not(.detail-mode) .movie[data-kind="series"] img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;object-fit:cover!important;object-position:center!important;background:transparent!important;box-shadow:none!important}
+.movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,.movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{outline:3px solid #e50914!important;outline-offset:-3px!important}
+@media(max-width:900px) and (min-width:601px){.movie-row:not(.detail-mode){height:195px!important;min-height:195px!important;max-height:195px!important}.movie-row:not(.detail-mode) .movie[data-kind="series"]{width:125px!important;min-width:125px!important;max-width:125px!important;height:187px!important;min-height:187px!important;max-height:187px!important}}
+@media(max-width:600px){.movie-row:not(.detail-mode){height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.movie-row:not(.detail-mode) .movie[data-kind="series"]{width:100%!important;min-width:0!important;max-width:130px!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/3!important}.movie-row:not(.detail-mode) .movie[data-kind="series"] img{position:absolute!important;width:100%!important;height:100%!important}}
 </style>
