@@ -513,26 +513,32 @@ function reproducirYouTube(registro){
     if(!id){alert('Este episodio no contiene un ID o enlace válido de YouTube.');return;}
     const videoUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
-    // Mantener la apertura nativa de SHARKTV en la APK.
-    if(window.SharkAndroid&&typeof window.SharkAndroid.openYoutube==='function'){
-        try{window.SharkAndroid.openYoutube(videoUrl);}
-        catch(err){console.error('No se pudo abrir YouTube',err);alert('No se pudo abrir la aplicación de vídeo.');}
-        return;
-    }
-
-    const esAndroid=/Android|AFT[A-Z0-9]+|Fire TV|Silk/i.test(navigator.userAgent);
-    if(!esAndroid){
+    if(!/Android/i.test(navigator.userAgent)){
         window.open(videoUrl,'_blank','noopener');
         return;
     }
 
-    // Un único Intent dentro del gesto del mando. Fire OS/Android abre
-    // la aplicación asociada a YouTube (YouTube o SmartTube).
-    const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)+
-        '#Intent;scheme=https;action=android.intent.action.VIEW;'+
-        'category=android.intent.category.BROWSABLE;'+
-        'S.browser_fallback_url='+encodeURIComponent(videoUrl)+';end';
-    window.location.href=intent;
+    // Primero YouTube normal; si no está instalado, SmartTube.
+    const paquetes=[
+        'com.google.android.youtube',
+        'com.liskovsoft.smarttubetv.beta',
+        'com.liskovsoft.smarttubetv'
+    ];
+    let indice=0;
+
+    const intentarAbrir=()=>{
+        if(document.visibilityState==='hidden')return;
+        if(indice>=paquetes.length){
+            window.location.href='vnd.youtube://watch?v='+encodeURIComponent(id);
+            return;
+        }
+        const paquete=paquetes[indice++];
+        const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
+            +'#Intent;scheme=https;package='+paquete+';end';
+        window.location.href=intent;
+        setTimeout(intentarAbrir,1000);
+    };
+    intentarAbrir();
 }
 
 const header=document.getElementById('header');
