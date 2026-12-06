@@ -1,8 +1,271 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SharkTV - Series</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}body{-webkit-tap-highlight-color:transparent}.header{position:relative;width:100%;height:320px;background-size:cover;background-position:center;display:flex;align-items:center;padding:20px;overflow:hidden;z-index:1}.header::before{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.89) 0%,rgba(0,0,0,0) 40%),linear-gradient(to bottom,rgba(0,0,0,0) 20%,rgba(0,0,0,1) 100%);z-index:1}.header.active::before{background:linear-gradient(to right,rgba(0,0,0,.89) 0%,rgba(0,0,0,.89) 40%,rgba(0,0,0,0) 100%),linear-gradient(to bottom,rgba(0,0,0,0) 20%,rgba(0,0,0,1) 100%)}.header-info-container{position:relative;z-index:2;max-width:500px;width:100%}.header-info img{max-width:300px;max-height:80px;display:block;margin-bottom:14px;object-fit:contain;object-position:left}.episode-title{font-size:16px;line-height:1.4;margin:4px 0 6px;font-weight:bold}.details{font-size:13px;font-weight:bold;margin:4px 0}.overview{font-size:12px;line-height:1.45;max-height:100px;overflow:auto;margin:8px 0 0}.content{padding:20px}.season-row{display:none;margin-bottom:25px}.season-title{font-size:18px;margin-bottom:10px}.episodes-list{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:5px}.episodes-list::-webkit-scrollbar{display:none}.episode-thumb{position:relative;flex:0 0 auto;width:220px;cursor:pointer;touch-action:pan-x;border-radius:4px;overflow:hidden;border:3px solid transparent;outline:none!important;box-shadow:none!important;transition:border .2s ease;text-decoration:none;background:transparent}.episode-thumb img{width:100%;height:124px;object-fit:cover;display:block;border-radius:2px}
-.episode-duration{position:absolute;right:8px;bottom:8px;z-index:2;padding:4px 7px;border-radius:4px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}.episode-thumb.selected,.episode-thumb:focus{border:3px solid #E50914!important;outline:none!important;box-shadow:none!important;transform:none}.episode-thumb,.episode-thumb img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}*:focus,*:focus-visible{outline:none!important;box-shadow:none!important}.status{color:#aaa;padding:10px 0}@media(max-width:600px){.header{height:260px;padding:15px}.header-info-container{max-width:88%}.header-info img{max-width:220px;max-height:65px}.episode-title{font-size:16px}.details{font-size:12px}.overview{font-size:11px;max-height:75px}.content{padding:15px}.episode-thumb{width:180px}.episode-thumb img{height:101px}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+body{-webkit-tap-highlight-color:transparent}
+
+.header{
+position:fixed;top:0;left:0;width:100%;height:320px;
+background:#000 center/cover no-repeat;
+display:flex;align-items:center;padding:20px;overflow:hidden;z-index:10
+}
+.header:before{
+content:"";position:absolute;inset:0;
+background:linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.15) 65%,transparent),
+linear-gradient(to bottom,transparent 25%,#000 100%);
+pointer-events:none
+}
+.header-info{position:relative;z-index:2;max-width:500px;width:100%}
+.header-info img{max-width:300px;max-height:80px;display:block;object-fit:contain;object-position:left;margin-bottom:12px}
+.header h1{font-size:26px;margin:0 0 8px}
+.details{font-size:13px;font-weight:bold;margin:5px 0;line-height:1.6}
+.overview{font-size:12px;line-height:1.45;max-width:450px;max-height:90px;overflow:auto;margin:8px 0 0}
+
+.content{padding:20px;margin-top:320px;min-height:200px}
+.movie-row{display:grid;grid-template-columns:repeat(8,105px);gap:12px;margin-top:15px}
+.movie{display:block;width:105px;height:160px;cursor:pointer;outline:none;text-decoration:none;overflow:hidden}
+.movie[hidden]{display:none!important}
+.movie img{width:105px;height:160px;object-fit:cover;display:block;border:3px solid transparent}
+.movie.selected img,.movie:focus-visible img{border-color:#e50914}
+.movie,.movie:focus,.movie:focus-visible{outline:none!important;box-shadow:none!important;background:transparent!important}
+
+.search-container[hidden]{display:none!important}
+.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:1001}
+.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.search-button svg{width:26px;height:26px;fill:#fff}
+.search-button:focus{transform:scale(1.3);outline:none}
+.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:#111;color:#fff;outline:none;opacity:0;pointer-events:none;transition:.2s}
+.search-input.active{width:220px;padding:9px 12px;border:1px solid #777;opacity:1;pointer-events:auto}
+
+.season-row{display:none;margin-bottom:24px}
+.season-title{font-size:18px;font-weight:bold;margin:0 0 10px}
+.episodes-list{display:flex;gap:12px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:8px}
+.episodes-list::-webkit-scrollbar{display:none}
+.episode-thumb{
+position:relative;flex:0 0 auto;width:220px;height:130px;
+cursor:pointer;overflow:hidden;border:3px solid transparent;
+border-radius:4px;background:transparent;text-decoration:none;
+outline:none!important;box-shadow:none!important
+}
+.episode-thumb img{width:100%;height:124px;object-fit:cover;display:block}
+.episode-quality{position:absolute;left:8px;top:8px;z-index:2;padding:4px 7px;border-radius:4px;background:rgba(0,0,0,.82);color:#fff;font-size:12px;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}
+.episode-duration{position:absolute;right:8px;bottom:8px;z-index:2;padding:4px 7px;border-radius:4px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:700;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}
+.episode-thumb.selected,.episode-thumb:focus{border-color:#e50914!important}
+.episode-thumb img.placeholder{object-fit:contain;background:#171717}
+.status{color:#aaa;padding:10px 0;font-size:14px}
+
+@media(max-width:900px){.movie-row{grid-template-columns:repeat(5,105px)}}
+@media(max-width:600px){
+.header{height:260px;padding:15px}
+.header-info img{max-width:220px;max-height:65px}
+.header h1{font-size:21px}
+.overview{font-size:11px;max-height:65px}
+.content{margin-top:260px;padding:15px}
+.movie-row{grid-template-columns:repeat(3,105px);gap:10px}
+.episode-thumb{width:180px;height:104px}
+.episode-thumb img{height:98px}
+.search-container{right:15px;top:15px}
+.search-input.active{width:170px}
+}
+
+/* CARATULAS GRANDES - DISEÑO ADAPTABLE */
+.movie-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:18px;
+  align-items:start;
+}
+.movie-row .movie{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:2 / 3;
+}
+.movie-row .movie img{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:2 / 3;
+  object-fit:cover;
+}
+@media (min-width:1400px){
+  .movie-row{gap:20px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (max-width:900px){
+  .movie-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+}
+@media (max-width:600px){
+  .movie-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+}
+
+
+/* CABECERA EN SU PROPIO ESPACIO Y FONDO DE RESPALDO */
+.header{
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  width:100%;
+  height:320px!important;
+  min-height:320px;
+  box-sizing:border-box;
+  flex-shrink:0;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+.content{
+  margin-top:0!important;
+  position:relative;
+  z-index:1;
+}
+.header-info{
+  width:min(560px,72%);
+  max-width:560px;
+  max-height:calc(100% - 28px);
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.header-info img,
+.header h1 img{
+  display:block;
+  width:auto;
+  max-width:min(390px,68vw);
+  max-height:96px;
+  object-fit:contain;
+  object-position:left center;
+}
+.header h1{line-height:1.15;overflow-wrap:anywhere}
+.details{line-height:1.45}
+.overview{
+  max-width:520px;
+  max-height:76px;
+  overflow:auto;
+  line-height:1.4;
+}
+.header:not(.has-banner){
+  background-color:#000!important;
+  background-image:none!important;
+}
+.header:not(.has-banner)::before,
+.header:not(.has-banner):before{
+  background:none!important;
+}
+.header:not(.has-banner) .header-info,
+.header:not(.has-banner) .header-info h1,
+.header:not(.has-banner) .header-info h2,
+.header:not(.has-banner) .header-info .details,
+.header:not(.has-banner) .header-info .overview,
+.header:not(.has-banner) #info,
+.header:not(.has-banner) #info h1,
+.header:not(.has-banner) #info .details,
+.header:not(.has-banner) #info .overview{
+  color:#fff!important;
+}
+.header:not(.has-banner) .header-info img,
+.header:not(.has-banner) h1 img{
+  filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.45));
+}
+@media(max-width:900px){
+  .header-info{width:min(560px,82%)}
+  .header-info img,.header h1 img{max-width:min(330px,76vw);max-height:82px}
+  .overview{max-height:64px}
+}
+@media(max-width:600px){
+  .header{
+    height:280px!important;
+    min-height:280px;
+    padding:14px!important;
+  }
+  .header-info{width:82%;max-height:calc(100% - 20px)}
+  .header-info img,.header h1 img{max-width:min(260px,76vw);max-height:66px}
+  .header h1{font-size:clamp(19px,5vw,23px)}
+  .details{font-size:12px}
+  .overview{font-size:11px;max-height:54px}
+}
+
+
+/* AJUSTE: CABECERA FIJA Y CARATULAS COMPACTAS */
+.header{
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  height:320px!important;
+  min-height:320px!important;
+  z-index:999!important;
+  box-sizing:border-box;
+}
+.content{
+  margin-top:320px!important;
+  position:relative;
+  z-index:1;
+}
+.movie-row{
+  display:grid!important;
+  grid-template-columns:repeat(8,105px)!important;
+  gap:12px!important;
+  align-items:start;
+}
+.movie-row .movie{
+  display:block!important;
+  width:105px!important;
+  min-width:105px!important;
+  max-width:105px!important;
+  height:160px!important;
+  aspect-ratio:auto!important;
+}
+.movie-row .movie img{
+  display:block!important;
+  width:105px!important;
+  height:160px!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+}
+@media(max-width:900px){
+  .movie-row{grid-template-columns:repeat(5,105px)!important;gap:12px!important}
+}
+@media(max-width:600px){
+  .header{height:260px!important;min-height:260px!important}
+  .content{margin-top:260px!important}
+  .movie-row{grid-template-columns:repeat(3,105px)!important;gap:10px!important}
+}
+
+
+/* AJUSTE: 7 CARATULAS POR FILA Y UN POCO MAS GRANDES */
+.movie-row{
+  grid-template-columns:repeat(7,120px)!important;
+  gap:13px!important;
+}
+.movie-row .movie{
+  width:120px!important;
+  min-width:120px!important;
+  max-width:120px!important;
+  height:180px!important;
+}
+.movie-row .movie img{
+  width:120px!important;
+  height:180px!important;
+}
+@media(max-width:900px){
+  .movie-row{grid-template-columns:repeat(5,120px)!important;gap:12px!important}
+}
+@media(max-width:600px){
+  .movie-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  .movie-row .movie{
+    width:100%!important;
+    min-width:0!important;
+    max-width:120px!important;
+    height:auto!important;
+    aspect-ratio:2 / 3!important;
+  }
+  .movie-row .movie img{
+    width:100%!important;
+    height:100%!important;
+  }
+}
 
 /* SINOPSIS COMPLETA EN LA CABECERA: el texto no se recorta.
    Si no cabe en la altura del banner, la zona informativa permite desplazarse. */
@@ -26,7 +289,73 @@
   overflow-wrap:anywhere;
 }
 
-</style></head><body>
+
+
+/* Título del episodio: destacar frente a la sinopsis */
+#episode-title{font-size:16px!important;line-height:1.4!important}
+</style>
+<style id="sharktv-series-banner-and-season-navigation-like-peliculas">
+/* Cabecera fija como en PELICULAS: el banner queda de fondo y el catálogo pasa por delante. */
+.header{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;height:520px!important;min-height:520px!important;
+  padding:20px!important;z-index:0!important;overflow:hidden!important;
+  background-color:#000!important;background-position:center center!important;
+  background-size:cover!important;background-repeat:no-repeat!important;
+  align-items:flex-start!important;
+}
+.header::before,.header:before{
+  content:""!important;position:absolute!important;inset:0!important;
+  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
+  linear-gradient(to bottom,rgba(0,0,0,.12) 42%,rgba(0,0,0,.58) 68%,#000 100%)!important;
+  pointer-events:none!important;z-index:1!important;
+}
+.header-info-container,.header-info,#header-info{
+  position:absolute!important;top:160px!important;left:20px!important;right:20px!important;
+  transform:translateY(-50%)!important;z-index:2!important;width:auto!important;
+  max-width:500px!important;max-height:calc(100% - 24px)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+}
+.header-info img,.header h1 img,#header-info img{
+  display:block!important;width:auto!important;max-width:min(300px,76vw)!important;
+  max-height:80px!important;object-fit:contain!important;object-position:left center!important;
+}
+.content{position:relative!important;z-index:1!important;margin-top:320px!important;}
+@media screen and (max-width:600px){
+ .header{height:430px!important;min-height:430px!important;padding:15px!important;}
+ .header::before,.header:before{
+  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
+  linear-gradient(to bottom,rgba(0,0,0,.12) 48%,rgba(0,0,0,.58) 74%,#000 100%)!important;
+ }
+ .header-info-container,.header-info,#header-info{top:160px!important;left:15px!important;right:15px!important;}
+ .header-info img,.header h1 img,#header-info img{max-width:min(240px,76vw)!important;max-height:70px!important;}
+ .content{margin-top:320px!important;padding:12px 15px!important;}
+}
+/* En móvil vertical, todas las temporadas quedan en columna y se puede recorrer la página. */
+@media screen and (orientation:portrait) and (pointer:coarse){
+ #series-container .season-row{display:block!important;visibility:visible!important;}
+ #series-container{display:block!important;}
+ .season-row{margin-bottom:25px!important;}
+ .episodes-list{width:100%!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain;}
+}
+
+/* La página SERIES tiene un contenedor interior para la ficha; evitar aplicar dos veces el desplazamiento vertical. */
+.header-info-container>.header-info{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-height:100%!important;}
+</style>
+<style id="sharktv-mobile-synopsis-card-effect">
+@media screen and (max-width:600px) and (orientation:portrait){
+ .movie-row .movie,.episodes-list .episode-thumb{transition:none!important;}
+}
+</style>
+<style id="sharktv-tv-tablet-single-season">
+/* En TV y tablet se presenta una sola temporada; arriba/abajo cambia la temporada activa. */
+@media (pointer:coarse) and (orientation:landscape), (max-width:1024px) and (orientation:landscape){
+ #series-container .season-row{display:none!important;visibility:hidden!important;margin-bottom:24px!important;}
+ #series-container .season-row.active-season{display:block!important;visibility:visible!important;}
+ #series-container .episodes-list{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+}
+</style>
+</head><body>
 <div class="header active" id="header"><div class="header-info-container" id="header-info-container"><div class="header-info" id="header-info"></div></div></div><div class="content"><div id="series-container"></div><p id="status" class="status">Cargando contenido...</p></div>
 <script>
 'use strict';const header=document.getElementById('header'),headerInfo=document.getElementById('header-info'),container=document.getElementById('series-container'),statusEl=document.getElementById('status');let seasonRows=[],currentSeasonIndex=0,currentEpisodeIndex=0,episodesBySeason=[],episodeRecords=[],selectedEpisodeItem=null,sharkEpisodeInfoTimer=null;const params=new URLSearchParams(location.search),seriesId=params.get('id');
@@ -94,70 +423,12 @@ function abrirSmartTube(url){
 }
 },true);iniciar();
 </script>
-<style id="sharktv-mobile-show-all-seasons">
-/* En móvil vertical se muestran todas las temporadas, no solo la seleccionada */
-@media screen and (orientation:portrait){
-  #series-container .season-row{display:block!important;visibility:visible!important;}
-  .season-title{display:block!important;}
-  .episodes-list{display:flex!important;visibility:visible!important;}
-}
-</style>
-
-<style id="sharktv-series-banner-and-season-navigation-like-peliculas">
-/* Cabecera fija como en PELICULAS: el banner queda de fondo y el catálogo pasa por delante. */
-.header{
-  position:fixed!important;top:0!important;left:0!important;right:0!important;
-  width:100%!important;height:520px!important;min-height:520px!important;
-  padding:20px!important;z-index:0!important;overflow:hidden!important;
-  background-color:#000!important;background-position:center center!important;
-  background-size:cover!important;background-repeat:no-repeat!important;
-  align-items:flex-start!important;
-}
-.header::before,.header:before{
-  content:""!important;position:absolute!important;inset:0!important;
-  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
-  linear-gradient(to bottom,rgba(0,0,0,.12) 42%,rgba(0,0,0,.58) 68%,#000 100%)!important;
-  pointer-events:none!important;z-index:1!important;
-}
-.header-info-container,.header-info,#header-info{
-  position:absolute!important;top:160px!important;left:20px!important;right:20px!important;
-  transform:translateY(-50%)!important;z-index:2!important;width:auto!important;
-  max-width:500px!important;max-height:calc(100% - 24px)!important;
-  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
-}
-.header-info img,.header h1 img,#header-info img{
-  display:block!important;width:auto!important;max-width:min(300px,76vw)!important;
-  max-height:80px!important;object-fit:contain!important;object-position:left center!important;
-}
-.content{position:relative!important;z-index:1!important;margin-top:320px!important;}
-@media screen and (max-width:600px){
- .header{height:430px!important;min-height:430px!important;padding:15px!important;}
- .header::before,.header:before{
-  background:linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
-  linear-gradient(to bottom,rgba(0,0,0,.12) 48%,rgba(0,0,0,.58) 74%,#000 100%)!important;
- }
- .header-info-container,.header-info,#header-info{top:160px!important;left:15px!important;right:15px!important;}
- .header-info img,.header h1 img,#header-info img{max-width:min(240px,76vw)!important;max-height:70px!important;}
- .content{margin-top:320px!important;padding:12px 15px!important;}
-}
-/* En móvil vertical, todas las temporadas quedan en columna y se puede recorrer la página. */
-@media screen and (orientation:portrait) and (pointer:coarse){
- #series-container .season-row{display:block!important;visibility:visible!important;}
- #series-container{display:block!important;}
- .season-row{margin-bottom:25px!important;}
- .episodes-list{width:100%!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain;}
-}
-
-/* La página SERIES tiene un contenedor interior para la ficha; evitar aplicar dos veces el desplazamiento vertical. */
-.header-info-container>.header-info{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;width:100%!important;max-height:100%!important;}
-</style>
 
 
-<style id="sharktv-mobile-synopsis-card-effect">
-@media screen and (max-width:600px) and (orientation:portrait){
- .movie-row .movie,.episodes-list .episode-thumb{transition:none!important;}
-}
-</style>
+
+
+
+
 <script id="sharktv-mobile-synopsis-card-effect-script">
 (function(){
  const mq=window.matchMedia('(max-width:600px) and (orientation:portrait)');
