@@ -305,41 +305,59 @@ def obtener_videos_playlist():
 # También acepta S01E1, 1x01, etc.
 # ============================================================
 
-PATRON_EPISODIO = re.compile(
-    r"^(?P<serie>.*?)\s+"
-    r"(?:S(?P<temporada>\d{1,2})\s*E(?P<episodio>\d{1,3})"
-    r"|(?P<temporada2>\d{1,2})x(?P<episodio2>\d{1,3}))"
-    r"(?:\s*[-–—:|]\s*(?P<titulo>.*))?$",
-    re.IGNORECASE
-)
+PATRONES_EPISODIO = [
+    # Formatos internacionales: Serie S01E01, Serie 1x01, Serie T1E1.
+    re.compile(
+        r"^(?P<serie>.*?)\s+"
+        r"(?:S(?P<temporada>\d{1,2})\s*E(?P<episodio>\d{1,3})"
+        r"|(?P<temporada2>\d{1,2})x(?P<episodio2>\d{1,3})"
+        r"|T(?P<temporada3>\d{1,2})\s*E(?P<episodio3>\d{1,3}))"
+        r"(?:\s*[-–—:|]\s*(?P<titulo>.*))?$",
+        re.IGNORECASE
+    ),
+    # Formatos en español: Serie Temporada 1 Capítulo 1 / Episodio 1.
+    re.compile(
+        r"^(?P<serie>.*?)\s+"
+        r"(?:temporada\s*(?P<temporada>\d{1,2})\s*"
+        r"(?:episodio|cap[ií]tulo|cap)\s*(?P<episodio>\d{1,3})"
+        r"|(?P<temporada2>\d{1,2})[ªº]?\s*temporada\s*"
+        r"(?:episodio|cap[ií]tulo|cap)\s*(?P<episodio2>\d{1,3}))"
+        r"(?:\s*[-–—:|]\s*(?P<titulo>.*))?$",
+        re.IGNORECASE
+    ),
+]
 
 
 def analizar_titulo(titulo):
     titulo = (titulo or "").strip()
-    coincidencia = PATRON_EPISODIO.match(titulo)
+    coincidencia = None
+
+    for patron in PATRONES_EPISODIO:
+        coincidencia = patron.match(titulo)
+        if coincidencia:
+            break
 
     if not coincidencia:
         return None
 
-    temporada = (
-        coincidencia.group("temporada")
-        or coincidencia.group("temporada2")
+    temporada = next(
+        (coincidencia.group(nombre) for nombre in
+         ("temporada", "temporada2", "temporada3")
+         if coincidencia.groupdict().get(nombre)),
+        None
     )
-
-    numero_episodio = (
-        coincidencia.group("episodio")
-        or coincidencia.group("episodio2")
+    numero_episodio = next(
+        (coincidencia.group(nombre) for nombre in
+         ("episodio", "episodio2", "episodio3")
+         if coincidencia.groupdict().get(nombre)),
+        None
     )
 
     nombre_serie = coincidencia.group("serie").strip()
-    nombre_episodio = (
-        coincidencia.group("titulo") or ""
-    ).strip()
+    nombre_episodio = (coincidencia.group("titulo") or "").strip()
+    nombre_serie = re.sub(r"[\s\-–—:|\[\]()]+$", "", nombre_serie).strip()
 
-    # Elimina espacios y separadores sobrantes del título de la serie.
-    nombre_serie = re.sub(r"[\s\-–—:|]+$", "", nombre_serie).strip()
-
-    if not nombre_serie:
+    if not nombre_serie or not temporada or not numero_episodio:
         return None
 
     return {
@@ -348,7 +366,6 @@ def analizar_titulo(titulo):
         "episodio": int(numero_episodio),
         "titulo_episodio": nombre_episodio,
     }
-
 
 def separar_titulo_y_anio(nombre):
     nombre = (nombre or "").strip()
@@ -1048,6 +1065,23 @@ def main():
         series_anteriores,
         episodios_anteriores
     )
+
+    # El catálogo es acumulativo: una serie anterior no desaparece porque
+    # temporalmente no esté en la playlist o no tenga vídeos nuevos.
+    ids_generados = {str(item.get("id")) for item in series if item.get("id")}
+    conservadas = 0
+    for serie_anterior in series_anteriores:
+        id_anterior = str(serie_anterior.get("id") or "")
+        if not id_anterior or id_anterior in ids_generados:
+            continue
+        series.append(serie_anterior)
+        if id_anterior in episodios_anteriores and id_anterior not in episodios:
+            episodios[id_anterior] = episodios_anteriores[id_anterior]
+        ids_generados.add(id_anterior)
+        conservadas += 1
+
+    if conservadas:
+        print(f"Se conservan {conservadas} series anteriores que no están ahora en la playlist.")
 
     if not series:
         print(
