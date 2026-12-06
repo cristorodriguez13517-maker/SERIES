@@ -830,13 +830,11 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
                 ),
                 "poster": (
                     (anterior or {}).get("poster_manual")
-                    or (anterior or {}).get("poster")
                     or detalles.get("poster")
                     or video["youtube_image"]
                 ),
                 "backdrop": (
                     (anterior or {}).get("backdrop_manual")
-                    or (anterior or {}).get("backdrop")
                     or detalles.get("backdrop")
                     or ""
                 ),
@@ -984,8 +982,8 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
             "numero": numero_ep,
             "titulo": titulo_final,
             "imagen": (
-                video["youtube_image"]
-                or imagen_tmdb
+                imagen_tmdb
+                or video["youtube_image"]
                 or episodio_anterior.get("imagen", "")
             ),
             "url": video["youtube_url"],
@@ -998,7 +996,7 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
             "duracion": duracion_tmdb or episodio_anterior.get("duracion", 0),
         }
 
-        if imagen_tmdb and not video.get("youtube_image"):
+        if imagen_tmdb:
             episodio["imagen"] = imagen_tmdb
 
         episodios_por_serie[serie_id][temporada][numero_ep] = episodio
@@ -1061,6 +1059,13 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
         for campo, valor in anterior.items():
             if campo in campos_identidad:
                 continue
+            # Evita que datos automáticos antiguos sustituyan los datos
+            # recién descargados de TMDB. Se conservan los campos *_manual.
+            if campo in {
+                "title", "poster", "backdrop", "logo", "overview",
+                "first_air_date", "genres", "vote_average"
+            }:
+                continue
             if valor is not None and valor != "" and valor != [] and valor != {}:
                 actual[campo] = valor
 
@@ -1102,6 +1107,10 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
                 # de YouTube/TMDB.
                 for campo, valor in ep_anterior.items():
                     if campo == "numero":
+                        continue
+                    # Las imágenes, sinopsis y duración automáticas deben
+                    # poder actualizarse desde TMDB.
+                    if campo in {"imagen", "sinopsis", "duracion"}:
                         continue
                     if valor is not None and valor != "" and valor != [] and valor != {}:
                         ep_actual[campo] = valor
