@@ -867,6 +867,11 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
                     or (anterior or {}).get("vote_average")
                     or 0
                 ),
+                "number_of_seasons": (
+                    detalles.get("number_of_seasons")
+                    or (anterior or {}).get("number_of_seasons")
+                    or 0
+                ),
                 "age_rating": (
                     (anterior or {}).get("age_rating") or ""
                 ),
