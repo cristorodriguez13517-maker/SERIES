@@ -295,15 +295,18 @@ function renderItems(){
             id:serie.id||serie.tmdb_id,
             onOpen:()=>renderEpisodes(serie)
         });
-        card.dataset.year=String(serie.year||(serie.first_air_date||'').slice(0,4)||'');
-        card.dataset.genres=Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').join(', '):String(serie.genres||serie.genre||'');
-        card.dataset.quality=String(serie.quality||'');
-        card.dataset.age=String(serie.age_rating||serie.age||'');
+        card.dataset.year=String(serie.year||(serie.first_air_date?String(serie.first_air_date).slice(0,4):'')||'');
+        card.dataset.genres=String(serie.genre||(Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').filter(Boolean).join(', '):serie.genres||''));
+        card.dataset.quality=String((serie.__availableQualities||[]).join(' / ')||serie.quality_manual||serie.quality||'');
+        let age=serie.age||serie.age_rating_manual||serie.age_rating||'';
+        if(age&&!String(age).endsWith('+'))age=String(age)+'+';
+        card.dataset.age=String(age);
         card.dataset.overview=String(serie.overview||'');
         card.dataset.logo=String(serie.logo_manual||serie.logo||'');
         card.dataset.banner=String(serie.backdrop_manual||serie.backdrop||'');
     });
     sharkVisibleCards=Array.from(movieRow.querySelectorAll('.movie'));
+    filterItems();
 }
 let seasonRows=[],episodesBySeason=[],episodeRecords=[],currentSeasonIndex=0,currentEpisodeIndex=0,selectedEpisodeItem=null;
 function mostrarCabeceraSerie(serie){
@@ -559,12 +562,17 @@ function filterItems(){
     let first=null;
     movieRow.querySelectorAll('.movie').forEach(card=>{
         const text=[
-            card.dataset.title,card.dataset.year,card.dataset.genres,
-            card.dataset.quality,card.dataset.age,card.dataset.overview
+            card.dataset.title,
+            card.dataset.year,
+            card.dataset.genres,
+            card.dataset.quality,
+            card.dataset.age,
+            card.dataset.overview
         ].join(' ').toLocaleLowerCase('es');
         card.hidden=!text.includes(q);
         if(!card.hidden&&!first)first=card;
     });
+    // Igual que ALLDEBRID-SERIES: mantener sincronizadas las carátulas filtradas.
     sharkVisibleCards=Array.from(movieRow.querySelectorAll('.movie:not([hidden])'));
     sharkLastFocusedRow=-1;
     if(first)selectMovie(first);
