@@ -939,6 +939,7 @@ function mostrarCabeceraSerie(serie){
     const banner=serie.backdrop_manual||serie.backdrop||'';
     const logo=serie.logo_manual||serie.logo||'';
     header.style.backgroundImage=banner?'url("'+banner+'")':'none';
+    header.classList.toggle('has-banner',!!banner);
     titleElement.replaceChildren();
     if(logo){
         const img=document.createElement('img');
