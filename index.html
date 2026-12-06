@@ -541,7 +541,7 @@ function renderMovieHeader(card){
     const b=card.dataset.banner;header.style.backgroundImage=b?'url("'+b+'")':'none';const t=card.dataset.title||'Título';titleElement.replaceChildren();if(card.dataset.logo){const img=document.createElement('img');configurarLogoBanner(img,card.dataset.logo);img.alt=t;img.onerror=()=>{titleElement.replaceChildren();titleElement.textContent=t};titleElement.appendChild(img)}else titleElement.textContent=t;const parts=[];if(card.dataset.year)parts.push(card.dataset.year);if(card.dataset.kind==='series'&&card.dataset.seasons){const s=String(card.dataset.seasons);parts.push(/temporada/i.test(s)?s:(s+' '+(Number(s)===1?'Temporada':'Temporadas')))}if(card.dataset.duration)parts.push(card.dataset.duration);if(card.dataset.genres)parts.push(card.dataset.genres);if(card.dataset.quality)parts.push(card.dataset.quality);if(card.dataset.age)parts.push(/\+$/.test(card.dataset.age)?card.dataset.age:(card.dataset.age+'+'));metaElement.textContent=parts.join(' | ');appendYoutubeSourceIcon();overviewElement.textContent=card.dataset.overview||'';info.classList.add('visible')
 }
 
-function visibleCards(){return sharkVisibleCards};function columns(){if(window.innerWidth<=600)return 3;if(window.innerWidth<=900)return 5;return 8}
+function visibleCards(){return sharkVisibleCards};function columns(){if(window.innerWidth<=600)return 3;if(window.innerWidth<=900)return 5;return 6}
 function focusCard(card){
     if(!card||card.hidden)return;
     const index=visibleCards().indexOf(card);
@@ -1182,8 +1182,8 @@ startSharkTV();
 
 
 <style id="sharktv-series-full-poster-match">
-/* Medidas exactas de ALLDEBRID-SERIES: 105 x 160 px */
-.movie-row:not(.detail-mode){display:grid!important;grid-template-columns:repeat(8,105px)!important;grid-auto-rows:160px!important;gap:12px!important;height:var(--shark-row-height,180px)!important;min-height:160px!important;max-height:none!important;overflow-x:visible!important;overflow-y:hidden!important;align-items:start!important}
+/* Igual que ALLDEBRID-SERIES: 6 columnas, póster 105x160 y separación 12px */
+.movie-row:not(.detail-mode){display:grid!important;grid-template-columns:repeat(6,105px)!important;grid-auto-rows:160px!important;gap:12px!important;height:var(--shark-row-height,180px)!important;min-height:160px!important;max-height:none!important;overflow-x:visible!important;overflow-y:hidden!important;align-items:start!important}
 .movie-row:not(.detail-mode) .movie[data-kind="series"]{position:relative!important;display:block!important;box-sizing:border-box!important;width:105px!important;min-width:105px!important;max-width:105px!important;height:160px!important;min-height:160px!important;max-height:160px!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}
 .movie-row:not(.detail-mode) .movie[data-kind="series"] img{position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;width:105px!important;min-width:105px!important;max-width:105px!important;height:160px!important;min-height:160px!important;max-height:160px!important;margin:0!important;padding:0!important;border:3px solid transparent!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;background:transparent!important;box-shadow:none!important}
 .movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,.movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{border-color:#e50914!important}
