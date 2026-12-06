@@ -1078,13 +1078,9 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
                 continue
             numero_temp = int(numero_temp)
             temp_actual = temporadas_actuales.get(numero_temp)
+            # No recuperar temporadas que ya no aparecen en YouTube.
             if temp_actual is None:
-                temp_actual = {
-                    "numero": numero_temp,
-                    "capitulos": []
-                }
-                episodios.setdefault(id_actual, []).append(temp_actual)
-                temporadas_actuales[numero_temp] = temp_actual
+                continue
 
             episodios_actuales = {
                 int(ep.get("numero")): ep
@@ -1097,10 +1093,9 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
                     continue
                 numero_ep = int(numero_ep)
                 ep_actual = episodios_actuales.get(numero_ep)
+                # No recuperar episodios retirados de YouTube.
                 if ep_actual is None:
-                    ep_actual = {"numero": numero_ep}
-                    temp_actual.setdefault("capitulos", []).append(ep_actual)
-                    episodios_actuales[numero_ep] = ep_actual
+                    continue
 
                 # Conserva títulos, carátulas, sinopsis, duración y enlaces
                 # editados manualmente; los episodios nuevos siguen viniendo
@@ -1167,22 +1162,8 @@ def main():
         episodios_anteriores
     )
 
-    # El catálogo es acumulativo: una serie anterior no desaparece porque
-    # temporalmente no esté en la playlist o no tenga vídeos nuevos.
-    ids_generados = {str(item.get("id")) for item in series if item.get("id")}
-    conservadas = 0
-    for serie_anterior in series_anteriores:
-        id_anterior = str(serie_anterior.get("id") or "")
-        if not id_anterior or id_anterior in ids_generados:
-            continue
-        series.append(serie_anterior)
-        if id_anterior in episodios_anteriores and id_anterior not in episodios:
-            episodios[id_anterior] = episodios_anteriores[id_anterior]
-        ids_generados.add(id_anterior)
-        conservadas += 1
-
-    if conservadas:
-        print(f"Se conservan {conservadas} series anteriores que no están ahora en la playlist.")
+    # El catálogo refleja solo el contenido que sigue presente en YouTube.
+    # Series y episodios ausentes no se vuelven a añadir desde el catálogo anterior.
 
     if not series:
         print(
