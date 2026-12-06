@@ -355,7 +355,7 @@ def analizar_titulo(titulo):
 
     nombre_serie = coincidencia.group("serie").strip()
     nombre_episodio = (coincidencia.group("titulo") or "").strip()
-    nombre_serie = re.sub(r"[\s\-–—:|\[\]()]+$", "", nombre_serie).strip()
+    nombre_serie = re.sub(r"[\s\-–—:|\[\]]+$", "", nombre_serie).strip()
 
     if not nombre_serie or not temporada or not numero_episodio:
         return None
