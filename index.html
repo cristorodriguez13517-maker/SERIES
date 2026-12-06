@@ -140,54 +140,26 @@
   }
 }
 
-/* Vista de episodios estilo ALLDEBRID-SERIES: temporadas en filas y miniaturas panorámicas. */
-.movie-row.detail-mode{
-  display:flex!important;flex-direction:column!important;gap:22px!important;
-  grid-template-columns:none!important;transform:none!important;
-  margin-top:0!important;padding:0 0 32px!important;width:100%!important;
-}
-.movie-row.detail-mode .season-row{display:block!important;width:100%!important;margin:0!important}
+/* Pantalla de episodios igual a ALLDEBRID-SERIES */
+.movie-row.detail-mode{display:block!important;grid-template-columns:none!important;transform:none!important;margin:0!important;padding:0 0 24px!important;width:100%!important}
+.movie-row.detail-mode .season-row{display:none;margin:0 0 24px!important;width:100%!important}
 .movie-row.detail-mode .season-title{font-size:18px!important;font-weight:700!important;margin:0 0 10px!important}
-.movie-row.detail-mode .episodes-list{
-  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
-  gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;
-  scroll-behavior:smooth!important;scrollbar-width:none!important;
-  padding:0 4px 10px 0!important;width:100%!important;
-}
+.movie-row.detail-mode .episodes-list{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-behavior:smooth!important;scrollbar-width:none!important;padding-bottom:8px!important;width:100%!important}
 .movie-row.detail-mode .episodes-list::-webkit-scrollbar{display:none!important}
-.movie-row.detail-mode .episode-thumb{
-  position:relative!important;display:block!important;flex:0 0 220px!important;
-  width:220px!important;min-width:220px!important;max-width:220px!important;
-  height:130px!important;min-height:130px!important;padding:0!important;
-  overflow:hidden!important;border:3px solid transparent!important;
-  border-radius:4px!important;background:#111!important;
-}
-.movie-row.detail-mode .episode-thumb img{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:cover!important;border:0!important;border-radius:0!important;
-}
+.movie-row.detail-mode .episode-thumb{position:relative!important;display:block!important;flex:0 0 auto!important;width:220px!important;min-width:220px!important;height:130px!important;cursor:pointer!important;overflow:hidden!important;border:3px solid transparent!important;border-radius:4px!important;background:transparent!important;text-decoration:none!important;outline:none!important;box-shadow:none!important}
+.movie-row.detail-mode .episode-thumb img{width:100%!important;height:124px!important;object-fit:cover!important;display:block!important;border:0!important;border-radius:0!important}
+.movie-row.detail-mode .episode-quality{position:absolute!important;left:8px!important;top:8px!important;z-index:2!important;padding:4px 7px!important;border-radius:4px!important;background:rgba(0,0,0,.82)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1!important;pointer-events:none!important;text-shadow:0 1px 2px #000!important}
+.movie-row.detail-mode .episode-duration{position:absolute!important;right:8px!important;bottom:8px!important;z-index:2!important;padding:4px 7px!important;border-radius:4px!important;background:rgba(0,0,0,.78)!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1!important;pointer-events:none!important;text-shadow:0 1px 2px #000!important}
+.movie-row.detail-mode .episode-thumb.selected,.movie-row.detail-mode .episode-thumb:focus{border-color:#e50914!important}
 .movie-row.detail-mode .episode-thumb img.placeholder{object-fit:contain!important;background:#171717!important}
-.movie-row.detail-mode .episode-thumb.selected,
-.movie-row.detail-mode .episode-thumb:focus-visible{border-color:#e50914!important}
-.movie-row.detail-mode .episode-caption{
-  position:absolute!important;left:0!important;right:0!important;bottom:0!important;
-  display:block!important;padding:20px 8px 7px!important;color:#fff!important;
-  font-size:12px!important;font-weight:700!important;line-height:1.25!important;
-  white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
-  background:linear-gradient(transparent,rgba(0,0,0,.82))!important;pointer-events:none!important;
-}
-.movie-row.detail-mode .episode-duration{
-  position:absolute!important;right:7px!important;bottom:7px!important;z-index:3!important;
-  padding:4px 7px!important;border-radius:4px!important;background:rgba(0,0,0,.82)!important;
-  color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1!important;
-  pointer-events:none!important;
-}
-.content:has(.movie-row.detail-mode){margin-top:410px!important}
+.content:has(.movie-row.detail-mode){margin-top:320px!important}
+.header:has(+.content .movie-row.detail-mode){height:320px!important;min-height:320px!important}
 @media(max-width:600px){
- .content:has(.movie-row.detail-mode){margin-top:350px!important}
- .movie-row.detail-mode .episode-thumb{flex-basis:180px!important;width:180px!important;min-width:180px!important;max-width:180px!important;height:106px!important}
+ .movie-row.detail-mode .episode-thumb{width:180px!important;min-width:180px!important;height:104px!important}
+ .movie-row.detail-mode .episode-thumb img{height:98px!important}
+ .content:has(.movie-row.detail-mode){margin-top:260px!important}
+ .header:has(+.content .movie-row.detail-mode){height:260px!important;min-height:260px!important}
 }
-
 </style></head><body>
 <div class="search-container"><button id="search-button" class="search-button" type="button" aria-label="Abrir buscador" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C8.01 14 6 11.99 6 9.5S8.01 5 10.5 5 15 7.01 15 9.5 12.99 14 10.5 14z"/></svg></button><input id="search" class="search-input" type="text" placeholder="Buscar película o serie..." aria-label="Buscar películas y series" autocomplete="off" tabindex="0"></div>
 <div class="header" id="header"><div class="header-info" id="info"><h1 id="title"></h1><div id="meta" class="details"></div><p id="overview" class="overview"></p></div></div>
@@ -300,6 +272,7 @@ function renderItems(){
     });
     filterItems();
 }
+let seasonRows=[],episodesBySeason=[],episodeRecords=[],currentSeasonIndex=0,currentEpisodeIndex=0,selectedEpisodeItem=null;
 function mostrarCabeceraSerie(serie){
     const nombre=titleOf(serie);
     const banner=serie.backdrop_manual||serie.backdrop||'';
@@ -312,24 +285,48 @@ function mostrarCabeceraSerie(serie){
         img.alt=nombre;
         img.onerror=()=>{titleElement.replaceChildren();titleElement.textContent=nombre};
         titleElement.appendChild(img);
-    }else{
-        titleElement.textContent=nombre;
-    }
-    const parts=[];
-    const year=serie.year||(serie.first_air_date||'').slice(0,4);
-    if(year)parts.push(year);
-    const seasons=Array.isArray(serie.seasons)?serie.seasons.length:0;
-    if(seasons)parts.push(seasons+' '+(seasons===1?'temporada':'temporadas'));
+    }else titleElement.textContent=nombre;
     const genres=Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').filter(Boolean).join(', '):(serie.genres||serie.genre||'');
-    if(genres)parts.push(genres);
+    const year=serie.year||(serie.first_air_date||'').slice(0,4)||'';
+    const seasonCount=Array.isArray(serie.seasons)?serie.seasons.length:new Set(episodiosDe(serie).map(ep=>Number(ep.temporada||ep.season||1))).size;
     const quality=serie.quality_manual||serie.quality||'';
-    if(quality)parts.push(quality);
     const age=serie.age_rating_manual||serie.age_rating||serie.age||'';
-    if(age)parts.push(/\\+$/.test(String(age))?String(age):String(age)+'+');
-    metaElement.textContent=parts.join(' | ');
+    metaElement.textContent=[year,seasonCount?seasonCount+' '+(seasonCount===1?'temporada':'temporadas'):'',genres,quality,age].filter(Boolean).join(' | ');
     appendYoutubeSourceIcon();
     overviewElement.textContent=serie.overview||'';
     info.classList.add('visible');
+}
+function selectEpisodeCard(item){
+    if(!item)return;
+    if(selectedEpisodeItem&&selectedEpisodeItem!==item)selectedEpisodeItem.classList.remove('selected');
+    selectedEpisodeItem=item;
+    item.classList.add('selected');
+    if(document.activeElement!==item)item.focus({preventScroll:true});
+    const rect=item.getBoundingClientRect(),parent=item.parentElement,bounds=parent&&parent.getBoundingClientRect();
+    if(bounds&&(rect.left<bounds.left||rect.right>bounds.right))item.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+}
+function mostrarTemporada(index){
+    if(index<0||index>=seasonRows.length)return;
+    const showAll=window.matchMedia('(orientation:portrait)').matches;
+    seasonRows.forEach((row,i)=>{
+        const visible=showAll||i===index;
+        row.style.setProperty('display',visible?'block':'none','important');
+        row.style.setProperty('visibility',visible?'visible':'hidden','important');
+    });
+    currentSeasonIndex=index;
+    currentEpisodeIndex=0;
+    const first=(episodesBySeason[index]||[])[0];
+    if(first)selectEpisodeCard(first);
+    const active=seasonRows[index];
+    if(active&&!showAll)active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+}
+function abrirEpisodioYouTube(ep){
+    const url=youtubeUrl(ep);
+    if(url)abrirSmartTube(url);
+    else{
+        statusElement.hidden=false;
+        statusElement.textContent='Este episodio no tiene un enlace de YouTube válido.';
+    }
 }
 function renderEpisodes(serie){
     activeSeries=serie;
@@ -339,88 +336,64 @@ function renderEpisodes(serie){
     ensureBackButton().hidden=true;
     mostrarCabeceraSerie(serie);
     statusElement.hidden=true;
-    if(!episodios.length){
+    seasonRows=[];episodesBySeason=[];episodeRecords=[];currentSeasonIndex=0;currentEpisodeIndex=0;selectedEpisodeItem=null;
+    const grouped=new Map();
+    episodios.forEach(ep=>{
+        const season=Number(ep.temporada||ep.season||1);
+        if(!grouped.has(season))grouped.set(season,[]);
+        grouped.get(season).push(ep);
+    });
+    if(!grouped.size){
         statusElement.hidden=false;
         statusElement.textContent='Esta serie todavía no tiene episodios añadidos.';
         sharkVisibleCards=[];
         return;
     }
-    const temporadas=new Map();
-    episodios.forEach((ep,index)=>{
-        const numeroTemporada=Number(ep.temporada||ep.season||1);
-        if(!temporadas.has(numeroTemporada))temporadas.set(numeroTemporada,[]);
-        temporadas.get(numeroTemporada).push({ep,index});
-    });
-    const backdrop=serie.backdrop_manual||serie.backdrop||'';
-    const logo=serie.logo_manual||serie.logo||'';
-    const year=serie.year||(serie.first_air_date||'').slice(0,4)||'';
-    const genres=Array.isArray(serie.genres)?serie.genres.map(g=>typeof g==='string'?g:g.name||'').filter(Boolean).join(', '):(serie.genres||serie.genre||'');
-    const quality=serie.quality_manual||serie.quality||'';
-    const age=serie.age_rating_manual||serie.age_rating||serie.age||'';
-    temporadas.forEach((lista,temporada)=>{
-        const row=document.createElement('section');
+    [...grouped.keys()].sort((a,b)=>a-b).forEach((season,index)=>{
+        const eps=grouped.get(season).sort((a,b)=>Number(a.numero||a.episodio||0)-Number(b.numero||b.episodio||0));
+        const row=document.createElement('div');
         row.className='season-row';
-        const heading=document.createElement('h2');
+        row.dataset.seasonNumber=String(season);
+        const heading=document.createElement('div');
         heading.className='season-title';
-        heading.textContent='Temporada '+temporada;
+        heading.textContent='Temporada '+season;
         const rail=document.createElement('div');
         rail.className='episodes-list';
-        lista.forEach(({ep,index},epIndex)=>{
-            const numero=Number(ep.numero||ep.episodio||epIndex+1);
-            const nombre=ep.titulo||ep.title||ep.youtube_title||('Episodio '+numero);
-            const card=document.createElement('a');
-            card.className='movie episode-thumb';
-            card.href='#';
-            card.tabIndex=0;
-            card.dataset.kind='episode';
-            card.dataset.title='T'+temporada+' · E'+numero+' — '+nombre;
-            card.dataset.banner=backdrop;
-            card.dataset.logo=logo;
-            card.dataset.overview=serie.overview||'';
-            card.dataset.year=year;
-            card.dataset.genres=genres;
-            card.dataset.quality=quality;
-            card.dataset.age=age;
+        const cards=[];
+        eps.forEach((ep,epIndex)=>{
+            const item=document.createElement('a');
+            item.className='episode-thumb';
+            item.href='#';item.tabIndex=0;
+            item.dataset.season=String(index);item.dataset.episode=String(epIndex);
             const img=document.createElement('img');
-            img.alt='';
-            img.loading='lazy';
-            img.decoding='async';
-            img.draggable=false;
-            img.src=ep.imagen||ep.thumbnail||ep.still||ep.poster||'';
-            img.onerror=()=>img.classList.add('placeholder');
-            card.appendChild(img);
-            const caption=document.createElement('span');
-            caption.className='episode-caption';
-            caption.textContent='E'+String(numero).padStart(2,'0')+' · '+nombre;
-            card.appendChild(caption);
+            img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;
+            const imageUrl=ep.imagen||ep.thumbnail||ep.still||ep.poster||'';
+            if(imageUrl){img.src=imageUrl;img.onerror=()=>img.classList.add('placeholder')}
+            else img.classList.add('placeholder');
+            item.appendChild(img);
+            const quality=ep.quality_manual||ep.quality||'';
+            if(quality){
+                const badge=document.createElement('span');
+                badge.className='episode-quality';badge.textContent=quality;item.appendChild(badge);
+            }
             const duration=ep.duracion??ep.duration??ep.runtime??ep.duracion_minutos??null;
             if(duration!==null&&duration!==undefined&&duration!==''){
-                const badge=document.createElement('span');
-                badge.className='episode-duration';
+                const badge=document.createElement('span');badge.className='episode-duration';
                 const minutes=Number(duration);
-                badge.textContent=Number.isFinite(minutes)&&minutes>0
-                    ?(minutes>=60?Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min':Math.round(minutes)+' min')
-                    :String(duration);
-                card.appendChild(badge);
+                badge.textContent=Number.isFinite(minutes)&&minutes>0?(minutes>=60?Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min':Math.round(minutes)+' min'):String(duration);
+                item.appendChild(badge);
             }
-            card.addEventListener('focus',()=>selectMovie(card));
-            card.addEventListener('click',event=>{
-                event.preventDefault();
-                const url=youtubeUrl(ep);
-                if(url)abrirSmartTube(url);
-                else{
-                    statusElement.hidden=false;
-                    statusElement.textContent='Este episodio no tiene un enlace de YouTube válido.';
-                }
+            item.addEventListener('focus',()=>{
+                currentSeasonIndex=index;currentEpisodeIndex=epIndex;selectEpisodeCard(item);
             });
-            rail.appendChild(card);
+            item.addEventListener('click',event=>{event.preventDefault();currentSeasonIndex=index;currentEpisodeIndex=epIndex;selectEpisodeCard(item);abrirEpisodioYouTube(ep)});
+            rail.appendChild(item);cards.push(item);
         });
-        row.append(heading,rail);
-        movieRow.appendChild(row);
+        row.append(heading,rail);movieRow.appendChild(row);
+        seasonRows.push(row);episodesBySeason.push(cards);episodeRecords.push(eps);
     });
-    sharkVisibleCards=Array.from(movieRow.querySelectorAll('.episode-thumb'));
-    selectedMovie=null;
-    if(sharkVisibleCards.length)focusCard(sharkVisibleCards[0]);
+    sharkVisibleCards=episodesBySeason.flat();
+    mostrarTemporada(0);
     movieRow.scrollIntoView({block:'start',behavior:'instant'});
 }
 function abrirSmartTube(url){
@@ -494,74 +467,25 @@ function renderMovieHeader(card){
 function selectFirstSearchResult(){const card=visibleCards()[0];if(!card)return;searchInput.classList.remove('active');searchInput.blur();focusCard(card);}
 function visibleCards(){return sharkVisibleCards};function columns(){if(window.innerWidth<=600)return 3;return 6}function focusCard(c){if(c){document.querySelectorAll('.shark-no-initial-frame').forEach(el=>el.classList.remove('shark-no-initial-frame'));c.focus({preventScroll:true});selectMovie(c)}}function firstCard(){const c=visibleCards()[0];if(c)focusCard(c)}function openSearch(){movieRow.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));selectedMovie=null;searchInput.classList.add('active');searchInput.focus()}function closeSearch(){searchInput.value='';filterItems();searchInput.classList.remove('active');searchInput.blur();searchButton.focus({preventScroll:true})}
 document.addEventListener('keydown',e=>{
- const k=e.key,c=e.keyCode||e.which;
- const up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20;
- const left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22;
- const enter=k==='Enter'||c===13||c===23||c===66,esc=k==='Escape'||c===27||c===4;
- const a=document.activeElement,isInput=a===searchInput,isButton=a===searchButton;
- const card=a&&a.closest?a.closest('.movie'):null;
- if(isInput){
-   if(esc){e.preventDefault();closeSearch()}
-   else if(up){e.preventDefault();searchButton.focus()}
-   else if(down||enter){e.preventDefault();selectFirstSearchResult()}
-   return;
- }
- if(isButton){
-   if(enter){e.preventDefault();openSearch();return}
-   if(down){e.preventDefault();firstCard();return}
-   if(up||left||right){e.preventDefault();return}
- }
+ const k=e.key,c=e.keyCode||e.which,up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20,left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22,enter=k==='Enter'||c===13||c===23||c===66,back=k==='Escape'||c===27||c===4;
+ const a=document.activeElement,isInput=a===searchInput,isButton=a===searchButton,card=a&&a.closest?a.closest('.movie'):null;
+ if(back){e.preventDefault();if(detailModeActive()){renderItems();firstCard()}else searchButton.focus();return}
+ if(isInput){if(up){e.preventDefault();searchButton.focus()}else if(down||enter){e.preventDefault();selectFirstSearchResult()}return}
+ if(isButton){if(enter){e.preventDefault();openSearch()}else if(down){e.preventDefault();firstCard()}return}
  if(detailModeActive()){
-   if(!card){
-     if(esc){e.preventDefault();renderItems();firstCard()}
-     else if(down||right){e.preventDefault();firstCard()}
-     return;
-   }
-   const rows=Array.from(movieRow.querySelectorAll('.season-row'));
-   const row=card.closest('.season-row');
-   if(!row)return;
-   const rowIndex=rows.indexOf(row);
-   const rail=row.querySelector('.episodes-list');
-   const cards=Array.from(rail.querySelectorAll('.episode-thumb'));
-   const index=cards.indexOf(card);
-   let target=null;
-   if(left)target=cards[Math.max(0,index-1)];
-   else if(right)target=cards[Math.min(cards.length-1,index+1)];
-   else if(up&&rowIndex>0){
-     const prev=rows[rowIndex-1].querySelectorAll('.episode-thumb');
-     target=prev[Math.min(index,prev.length-1)];
-   }else if(down&&rowIndex<rows.length-1){
-     const next=rows[rowIndex+1].querySelectorAll('.episode-thumb');
-     target=next[Math.min(index,next.length-1)];
-   }else if(esc){e.preventDefault();renderItems();firstCard();return}
-   else return;
-   if(target){
-     e.preventDefault();
-     target.focus({preventScroll:true});
-     selectMovie(target);
-     target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
-   }
+   if(!seasonRows.length)return;
+   if(enter){const ep=(episodeRecords[currentSeasonIndex]||[])[currentEpisodeIndex];if(ep){e.preventDefault();abrirEpisodioYouTube(ep)}return}
+   const current=episodesBySeason[currentSeasonIndex]||[];
+   if(left||right){if(!current.length)return;e.preventDefault();currentEpisodeIndex=(currentEpisodeIndex+(right?1:-1)+current.length)%current.length;selectEpisodeCard(current[currentEpisodeIndex]);return}
+   if(up||down){e.preventDefault();const next=currentSeasonIndex+(down?1:-1);if(next>=0&&next<seasonRows.length)mostrarTemporada(next);return}
    return;
  }
- if(!card){
-   if(up||left){e.preventDefault();searchButton.focus()}
-   else if(down||right){e.preventDefault();firstCard()}
-   return;
- }
- const arr=visibleCards(),i=arr.indexOf(card);
- if(i<0)return;
- let n=i;
- if(right)n=Math.min(i+1,arr.length-1);
- else if(left)n=i>0?i-1:i;
- else if(down)n=Math.min(i+columns(),arr.length-1);
- else if(up){
-   if(i<columns()){e.preventDefault();searchButton.focus();return}
-   n=i-columns();
- }else if(esc){e.preventDefault();searchButton.focus();return}
- else return;
- e.preventDefault();
- if(arr[n])focusCard(arr[n]);
-},true);;
+ if(!card){if(down||right){e.preventDefault();firstCard()}else if(up||left){e.preventDefault();searchButton.focus()}return}
+ const arr=visibleCards(),i=arr.indexOf(card);if(i<0)return;let n=i;
+ if(enter){e.preventDefault();const id=card.dataset.id;if(id){const serie=items.find(x=>String(x.id||x.tmdb_id)===String(id));if(serie)renderEpisodes(serie)}return}
+ if(right)n=Math.min(i+columns(),arr.length-1);else if(left)n=Math.max(i-1,0);else if(down)n=Math.min(i+columns(),arr.length-1);else if(up){if(i<columns()){e.preventDefault();searchButton.focus();return}n=i-columns()}else return;
+ e.preventDefault();if(arr[n])focusCard(arr[n]);
+},true);;;
 searchButton.addEventListener('click',openSearch);searchInput.addEventListener('input',filterItems);searchInput.addEventListener('blur',()=>{if(!searchInput.value.trim())searchInput.classList.remove('active')});function normalizarTextoBusqueda(valor) {
     return String(valor || '')
         .normalize('NFD')
