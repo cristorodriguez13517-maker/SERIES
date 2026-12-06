@@ -493,7 +493,75 @@ function renderMovieHeader(card){
 
 function selectFirstSearchResult(){const card=visibleCards()[0];if(!card)return;searchInput.classList.remove('active');searchInput.blur();focusCard(card);}
 function visibleCards(){return sharkVisibleCards};function columns(){if(window.innerWidth<=600)return 3;return 6}function focusCard(c){if(c){document.querySelectorAll('.shark-no-initial-frame').forEach(el=>el.classList.remove('shark-no-initial-frame'));c.focus({preventScroll:true});selectMovie(c)}}function firstCard(){const c=visibleCards()[0];if(c)focusCard(c)}function openSearch(){movieRow.querySelectorAll('.movie.selected').forEach(card=>card.classList.remove('selected'));selectedMovie=null;searchInput.classList.add('active');searchInput.focus()}function closeSearch(){searchInput.value='';filterItems();searchInput.classList.remove('active');searchInput.blur();searchButton.focus({preventScroll:true})}
-document.addEventListener('keydown',e=>{const k=e.key,c=e.keyCode||e.which,up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20,left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22,enter=k==='Enter'||c===13||c===23||c===66,esc=k==='Escape'||c===27||c===4,a=document.activeElement,isInput=a===searchInput,isButton=a===searchButton,card=a&&a.closest?a.closest('.movie'):null;if(isInput){if(esc){e.preventDefault();closeSearch()}else if(up){e.preventDefault();searchButton.focus()}else if(down){e.preventDefault();selectFirstSearchResult()}else if(enter){e.preventDefault();selectFirstSearchResult()}return}if(isButton){if(enter){e.preventDefault();openSearch();return}if(down){e.preventDefault();firstCard();return}if(up||left||right){e.preventDefault();return}}if(detailModeActive()){const rows=Array.from(movieRow.querySelectorAll('.season-row'));const row=card&&card.closest('.season-row');if(!row){if(down||right){e.preventDefault();firstCard()}return}const rowIndex=rows.indexOf(row),rail=row.querySelector('.episodes-list'),cards=Array.from(rail.querySelectorAll('.episode-thumb')),index=cards.indexOf(card);let target=null;if(left)target=cards[Math.max(0,index-1)];else if(right)target=cards[Math.min(cards.length-1,index+1)];else if(up){if(rowIndex>0){const prev=rows[rowIndex-1].querySelectorAll('.episode-thumb');target=prev[Math.min(index,prev.length-1)]}}else if(down){if(rowIndex<rows.length-1){const next=rows[rowIndex+1].querySelectorAll('.episode-thumb');target=next[Math.min(index,next.length-1)]}}else if(esc){e.preventDefault();renderItems();firstCard();return}else return;if(target){e.preventDefault();target.focus({preventScroll:true});selectMovie(target);target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}returnif(!card&&esc){e.preventDefault();renderItems();firstCard();return}}if(!card){if(up||left){e.preventDefault();searchButton.focus()}else if(down||right){e.preventDefault();firstCard()}return}const arr=visibleCards(),i=arr.indexOf(card);if(i<0)return;let n=i;if(right)n=Math.min(i+1,arr.length-1);else if(left)n=i>0?i-1:i;else if(down)n=Math.min(i+columns(),arr.length-1);else if(up){if(i<columns()){e.preventDefault();searchButton.focus();return}n=i-columns()}else if(esc){e.preventDefault();searchButton.focus();return}else return;e.preventDefault();if(arr[n])focusCard(arr[n])},true);
+document.addEventListener('keydown',e=>{
+ const k=e.key,c=e.keyCode||e.which;
+ const up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20;
+ const left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22;
+ const enter=k==='Enter'||c===13||c===23||c===66,esc=k==='Escape'||c===27||c===4;
+ const a=document.activeElement,isInput=a===searchInput,isButton=a===searchButton;
+ const card=a&&a.closest?a.closest('.movie'):null;
+ if(isInput){
+   if(esc){e.preventDefault();closeSearch()}
+   else if(up){e.preventDefault();searchButton.focus()}
+   else if(down||enter){e.preventDefault();selectFirstSearchResult()}
+   return;
+ }
+ if(isButton){
+   if(enter){e.preventDefault();openSearch();return}
+   if(down){e.preventDefault();firstCard();return}
+   if(up||left||right){e.preventDefault();return}
+ }
+ if(detailModeActive()){
+   if(!card){
+     if(esc){e.preventDefault();renderItems();firstCard()}
+     else if(down||right){e.preventDefault();firstCard()}
+     return;
+   }
+   const rows=Array.from(movieRow.querySelectorAll('.season-row'));
+   const row=card.closest('.season-row');
+   if(!row)return;
+   const rowIndex=rows.indexOf(row);
+   const rail=row.querySelector('.episodes-list');
+   const cards=Array.from(rail.querySelectorAll('.episode-thumb'));
+   const index=cards.indexOf(card);
+   let target=null;
+   if(left)target=cards[Math.max(0,index-1)];
+   else if(right)target=cards[Math.min(cards.length-1,index+1)];
+   else if(up&&rowIndex>0){
+     const prev=rows[rowIndex-1].querySelectorAll('.episode-thumb');
+     target=prev[Math.min(index,prev.length-1)];
+   }else if(down&&rowIndex<rows.length-1){
+     const next=rows[rowIndex+1].querySelectorAll('.episode-thumb');
+     target=next[Math.min(index,next.length-1)];
+   }else if(esc){e.preventDefault();renderItems();firstCard();return}
+   else return;
+   if(target){
+     e.preventDefault();
+     target.focus({preventScroll:true});
+     selectMovie(target);
+     target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+   }
+   return;
+ }
+ if(!card){
+   if(up||left){e.preventDefault();searchButton.focus()}
+   else if(down||right){e.preventDefault();firstCard()}
+   return;
+ }
+ const arr=visibleCards(),i=arr.indexOf(card);
+ if(i<0)return;
+ let n=i;
+ if(right)n=Math.min(i+1,arr.length-1);
+ else if(left)n=i>0?i-1:i;
+ else if(down)n=Math.min(i+columns(),arr.length-1);
+ else if(up){
+   if(i<columns()){e.preventDefault();searchButton.focus();return}
+   n=i-columns();
+ }else if(esc){e.preventDefault();searchButton.focus();return}
+ else return;
+ e.preventDefault();
+ if(arr[n])focusCard(arr[n]);
+},true);;
 searchButton.addEventListener('click',openSearch);searchInput.addEventListener('input',filterItems);searchInput.addEventListener('blur',()=>{if(!searchInput.value.trim())searchInput.classList.remove('active')});function normalizarTextoBusqueda(valor) {
     return String(valor || '')
         .normalize('NFD')
