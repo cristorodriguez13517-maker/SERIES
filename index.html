@@ -162,18 +162,28 @@
 }
 </style>
 <style>
-.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:10001}
-.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:transform .2s ease}
-.search-button svg{display:block;width:26px;height:26px;fill:white}
-.search-button:hover,.search-button:focus-visible{transform:scale(1.2);outline:none}
-.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:rgba(0,0,0,.92);color:#fff;outline:none;opacity:0;pointer-events:none;transition:width .2s,opacity .2s,padding .2s}
-.search-input.active{width:220px;padding:9px 12px;border:1px solid rgba(255,255,255,.5);opacity:1;pointer-events:auto}
-.search-input:focus{border-color:#fff}
-@media(max-width:600px){.search-container{right:15px;top:15px}.search-input.active{width:170px}}
+.search-container[hidden]{display:none!important}
+.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:1001}
+.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.search-button svg{width:26px;height:26px;fill:#fff}
+.search-button:focus{transform:scale(1.3);outline:none}
+.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:#111;color:#fff;outline:none;opacity:0;pointer-events:none;transition:.2s}
+.search-input.active{width:220px;padding:9px 12px;border:1px solid #777;opacity:1;pointer-events:auto}
 </style>
 </head><body>
 
-<div class="search-container"><button id="search-button" class="search-button" type="button" aria-label="Abrir buscador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16 6.5 6.5 0 0016 9.5c0-1.61-.59-3.09-1.57-4.23l.28-.27v-.79l5 4.99L20.49 19l-4.99-5zm-6 0C8.01 14 6 11.99 6 9.5S8.01 5 10.5 5 15 7.01 15 9.5 12.99 14 9.5 14z"/></svg></button><input id="search" class="search-input" type="text" placeholder="Buscar película o serie..." aria-label="Buscar películas y series" autocomplete="off" tabindex="0"></div>
+<div class="search-container" id="search-container">
+    <button id="search-button" class="search-button" type="button" aria-label="Buscar series">
+        <svg viewBox="0 0 24 24">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5
+            6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5
+            4.99L20.49 19l-4.99-5zm-6 0C8.01 14 6 11.99 6 9.5
+            S8.01 5 10.5 5 15 7.01 15 9.5 12.99 14 10.5 14z"/>
+        </svg>
+    </button>
+    <input id="search" class="search-input" type="text"
+        placeholder="Buscar serie..." autocomplete="off">
+</div>
 <div class="header" id="header"><div class="header-info" id="info"><h1 id="title"></h1><div id="meta" class="details"></div><p id="overview" class="overview"></p></div></div>
 <div class="content"><div class="movie-row" id="movie-row"></div><p class="status" id="status" hidden></p></div>
 <script>
@@ -272,6 +282,7 @@ function makeCatalogCard({title,image,kind,onOpen,id}){
     return card;
 }
 function renderItems(){
+    searchContainer.hidden=false;
     activeSeries=null;
     movieRow.classList.remove('detail-mode');
     ensureBackButton().hidden=true;
@@ -368,6 +379,9 @@ function abrirEpisodioYouTube(ep){
     }
 }
 function renderEpisodes(serie){
+    searchContainer.hidden=true;
+    searchInput.value='';
+    searchInput.classList.remove('active');
     activeSeries=serie;
     const episodios=episodiosDe(serie);
     movieRow.replaceChildren();
@@ -507,6 +521,17 @@ function visibleCards(){return sharkVisibleCards};function columns(){if(window.i
 document.addEventListener('keydown',e=>{
  const k=e.key,c=e.keyCode||e.which,up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20,left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22,enter=k==='Enter'||c===13||c===23||c===66,back=k==='Escape'||c===27||c===4;
  const a=document.activeElement,card=a&&a.closest?a.closest('.movie'):null;
+ if(a===searchInput){
+   if(back){e.preventDefault();closeSearch()}
+   else if(up){e.preventDefault();searchButton.focus()}
+   else if(down||enter){e.preventDefault();firstCard()}
+   return;
+ }
+ if(a===searchButton){
+   if(enter){e.preventDefault();openSearch()}
+   else if(down){e.preventDefault();firstCard()}
+   return;
+ }
  if(back){e.preventDefault();if(detailModeActive()){renderItems();firstCard()}return}
  if(detailModeActive()){
    if(!seasonRows.length)return;
@@ -524,32 +549,40 @@ document.addEventListener('keydown',e=>{
 },true);;;
 window.addEventListener('resize',()=>{if(selectedMovie&&!selectedMovie.hidden)selectMovie(selectedMovie)});
 
-/* Buscador del catálogo */
+/* BUSCADOR DEL CATÁLOGO: mismo comportamiento que ALLDEBRID-SERIES */
+const searchContainer=document.getElementById('search-container');
 const searchButton=document.getElementById('search-button');
 const searchInput=document.getElementById('search');
-function normalizeSearchText(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es')}
+
 function filterItems(){
- const q=normalizeSearchText(searchInput.value.trim());
- const all=movieRow.querySelectorAll('.movie');
- all.forEach(card=>{
-  const haystack=normalizeSearchText([card.dataset.title,card.dataset.year,card.dataset.genres,card.dataset.quality,card.dataset.age,card.dataset.overview,card.dataset.kind].join(' '));
-  card.hidden=!haystack.includes(q);
- });
- sharkVisibleCards=Array.from(all).filter(card=>!card.hidden);
- sharkLastFocusedRow=-1;
- if(selectedMovie&&selectedMovie.hidden){selectedMovie.classList.remove('selected');selectedMovie=null}
- if(q&&sharkVisibleCards.length===0){info.classList.remove('visible');header.style.backgroundImage='none'}
+    const q=searchInput.value.trim().toLocaleLowerCase('es');
+    let first=null;
+    movieRow.querySelectorAll('.movie').forEach(card=>{
+        const text=[
+            card.dataset.title,card.dataset.year,card.dataset.genres,
+            card.dataset.quality,card.dataset.age,card.dataset.overview
+        ].join(' ').toLocaleLowerCase('es');
+        card.hidden=!text.includes(q);
+        if(!card.hidden&&!first)first=card;
+    });
+    sharkVisibleCards=Array.from(movieRow.querySelectorAll('.movie:not([hidden])'));
+    sharkLastFocusedRow=-1;
+    if(first)selectMovie(first);
 }
-function openSearch(){searchInput.classList.add('active');searchInput.focus()}
-function closeSearch(){searchInput.value='';filterItems();searchInput.classList.remove('active');searchInput.blur();searchButton.focus({preventScroll:true})}
+function openSearch(){
+    if(detailModeActive())return;
+    searchInput.classList.add('active');
+    searchInput.focus();
+}
+function closeSearch(){
+    searchInput.value='';
+    filterItems();
+    searchInput.classList.remove('active');
+    searchInput.blur();
+    searchButton.focus({preventScroll:true});
+}
 searchButton.addEventListener('click',openSearch);
 searchInput.addEventListener('input',filterItems);
-searchInput.addEventListener('keydown',event=>{
- if(event.key==='Escape'||event.key==='BrowserBack'){event.preventDefault();event.stopPropagation();closeSearch()}
- else if(event.key==='Enter'){event.preventDefault();const first=sharkVisibleCards[0];if(first){searchInput.blur();focusCard(first)}}
- else if(event.key==='ArrowDown'){event.preventDefault();const first=sharkVisibleCards[0];if(first){focusCard(first)}}
- else if(event.key==='ArrowUp'){event.preventDefault();searchButton.focus()}
-});
 
 async function startSharkTV(){
   await loadCatalog();
