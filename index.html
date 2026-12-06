@@ -203,9 +203,19 @@ function youtubeUrl(x){
 }
 function episodiosDe(serie){
     const datos=Array.isArray(serie._episodes)?serie._episodes:[];
-    return datos.flatMap(temporada=>Array.isArray(temporada.capitulos)?temporada.capitulos:[temporada])
-        .sort((a,b)=>Number(a.temporada||a.season||1)-Number(b.temporada||b.season||1)||
-                     Number(a.numero||a.episodio||0)-Number(b.numero||b.episodio||0));
+    return datos.flatMap(temporada=>{
+        if(Array.isArray(temporada.capitulos)){
+            const numeroTemporada=temporada.numero||temporada.temporada||temporada.season||1;
+            return temporada.capitulos.map(ep=>({
+                ...ep,
+                temporada:ep.temporada||ep.season||numeroTemporada
+            }));
+        }
+        return [temporada];
+    }).sort((a,b)=>
+        Number(a.temporada||a.season||1)-Number(b.temporada||b.season||1)||
+        Number(a.numero||a.episodio||0)-Number(b.numero||b.episodio||0)
+    );
 }
 let activeSeries=null;
 function detailModeActive(){return movieRow.classList.contains('detail-mode')}
