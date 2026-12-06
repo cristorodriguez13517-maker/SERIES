@@ -511,39 +511,38 @@ function obtenerVideoId(registro){
 function reproducirYouTube(registro){
     const id=obtenerVideoId(registro);
     if(!id){alert('Este episodio no contiene un ID o enlace válido de YouTube.');return;}
-    const watchUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
+    const videoUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
-    if(/Android/i.test(navigator.userAgent)){
-        const appUrl='vnd.youtube://watch?v='+encodeURIComponent(id);
-        const smartTubePackages=['com.liskovsoft.smarttubetv.beta','com.liskovsoft.smarttubetv'];
-        let intento=0;
-
-        const abrirApp=(paquete)=>{
-            const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
-                +'#Intent;scheme=https;package='+paquete
-                +';S.browser_fallback_url='+encodeURIComponent(appUrl)
-                +';end';
-            window.location.href=intent;
-        };
-
-        // Primero SmartTube. Si no está instalado, probar la versión estable
-        // y finalmente entregar el enlace al esquema de la app oficial YouTube.
-        abrirApp(smartTubePackages[intento++]);
-        const probarSiguiente=()=>{
-            if(document.visibilityState==='hidden')return;
-            if(intento<smartTubePackages.length){
-                abrirApp(smartTubePackages[intento++]);
-                setTimeout(probarSiguiente,900);
-            }else{
-                window.location.href=appUrl;
-            }
-        };
-        setTimeout(probarSiguiente,900);
+    if(!/Android/i.test(navigator.userAgent)){
+        window.open(videoUrl,'_blank','noopener');
         return;
     }
 
-    // En equipos que no son Android se conserva la apertura de YouTube.
-    window.open(watchUrl,'_blank','noopener');
+    // Prioridad: SmartTube; si no está instalado, abrir la aplicación oficial YouTube.
+    const paquetes=[
+        'com.liskovsoft.smarttubetv.beta',
+        'com.liskovsoft.smarttubetv',
+        'com.google.android.youtube.tv',
+        'com.google.android.youtube'
+    ];
+    let indice=0;
+
+    const intentarAbrir=()=>{
+        if(document.visibilityState==='hidden')return;
+        if(indice>=paquetes.length){
+            // Último intento mediante el esquema nativo de YouTube, sin enviar al navegador.
+            window.location.href='vnd.youtube://watch?v='+encodeURIComponent(id);
+            return;
+        }
+
+        const paquete=paquetes[indice++];
+        const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
+            +'#Intent;scheme=https;package='+paquete+';end';
+        window.location.href=intent;
+        setTimeout(intentarAbrir,1000);
+    };
+
+    intentarAbrir();
 }
 
 const header=document.getElementById('header');
