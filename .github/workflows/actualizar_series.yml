@@ -3,6 +3,12 @@ name: Actualizar series SharkTV
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - actualizar_series.py
+      - .github/workflows/actualizar_series.yml
   schedule:
     - cron: "2 * * * *"
 
