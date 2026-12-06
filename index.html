@@ -518,10 +518,9 @@ function reproducirYouTube(registro){
         return;
     }
 
-    // Prioridad: YouTube normal, YouTube para TV y después SmartTube.
+    // Primero YouTube normal; si no está instalado, SmartTube.
     const paquetes=[
         'com.google.android.youtube',
-        'com.google.android.youtube.tv',
         'com.liskovsoft.smarttubetv.beta',
         'com.liskovsoft.smarttubetv'
     ];
@@ -533,14 +532,12 @@ function reproducirYouTube(registro){
             window.location.href='vnd.youtube://watch?v='+encodeURIComponent(id);
             return;
         }
-
         const paquete=paquetes[indice++];
         const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
             +'#Intent;scheme=https;package='+paquete+';end';
         window.location.href=intent;
         setTimeout(intentarAbrir,1000);
     };
-
     intentarAbrir();
 }
 
