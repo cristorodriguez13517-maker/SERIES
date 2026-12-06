@@ -160,8 +160,20 @@
  .content:has(.movie-row.detail-mode){margin-top:260px!important}
  .header:has(+.content .movie-row.detail-mode){height:260px!important;min-height:260px!important}
 }
-</style></head><body>
+</style>
+<style>
+.search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:10001}
+.search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:transform .2s ease}
+.search-button svg{display:block;width:26px;height:26px;fill:white}
+.search-button:hover,.search-button:focus-visible{transform:scale(1.2);outline:none}
+.search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:rgba(0,0,0,.92);color:#fff;outline:none;opacity:0;pointer-events:none;transition:width .2s,opacity .2s,padding .2s}
+.search-input.active{width:220px;padding:9px 12px;border:1px solid rgba(255,255,255,.5);opacity:1;pointer-events:auto}
+.search-input:focus{border-color:#fff}
+@media(max-width:600px){.search-container{right:15px;top:15px}.search-input.active{width:170px}}
+</style>
+</head><body>
 
+<div class="search-container"><button id="search-button" class="search-button" type="button" aria-label="Abrir buscador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16 6.5 6.5 0 0016 9.5c0-1.61-.59-3.09-1.57-4.23l.28-.27v-.79l5 4.99L20.49 19l-4.99-5zm-6 0C8.01 14 6 11.99 6 9.5S8.01 5 10.5 5 15 7.01 15 9.5 12.99 14 9.5 14z"/></svg></button><input id="search" class="search-input" type="text" placeholder="Buscar película o serie..." aria-label="Buscar películas y series" autocomplete="off" tabindex="0"></div>
 <div class="header" id="header"><div class="header-info" id="info"><h1 id="title"></h1><div id="meta" class="details"></div><p id="overview" class="overview"></p></div></div>
 <div class="content"><div class="movie-row" id="movie-row"></div><p class="status" id="status" hidden></p></div>
 <script>
@@ -511,6 +523,34 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();if(arr[n])focusCard(arr[n]);
 },true);;;
 window.addEventListener('resize',()=>{if(selectedMovie&&!selectedMovie.hidden)selectMovie(selectedMovie)});
+
+/* Buscador del catálogo */
+const searchButton=document.getElementById('search-button');
+const searchInput=document.getElementById('search');
+function normalizeSearchText(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es')}
+function filterItems(){
+ const q=normalizeSearchText(searchInput.value.trim());
+ const all=movieRow.querySelectorAll('.movie');
+ all.forEach(card=>{
+  const haystack=normalizeSearchText([card.dataset.title,card.dataset.year,card.dataset.genres,card.dataset.quality,card.dataset.age,card.dataset.overview,card.dataset.kind].join(' '));
+  card.hidden=!haystack.includes(q);
+ });
+ sharkVisibleCards=Array.from(all).filter(card=>!card.hidden);
+ sharkLastFocusedRow=-1;
+ if(selectedMovie&&selectedMovie.hidden){selectedMovie.classList.remove('selected');selectedMovie=null}
+ if(q&&sharkVisibleCards.length===0){info.classList.remove('visible');header.style.backgroundImage='none'}
+}
+function openSearch(){searchInput.classList.add('active');searchInput.focus()}
+function closeSearch(){searchInput.value='';filterItems();searchInput.classList.remove('active');searchInput.blur();searchButton.focus({preventScroll:true})}
+searchButton.addEventListener('click',openSearch);
+searchInput.addEventListener('input',filterItems);
+searchInput.addEventListener('keydown',event=>{
+ if(event.key==='Escape'||event.key==='BrowserBack'){event.preventDefault();event.stopPropagation();closeSearch()}
+ else if(event.key==='Enter'){event.preventDefault();const first=sharkVisibleCards[0];if(first){searchInput.blur();focusCard(first)}}
+ else if(event.key==='ArrowDown'){event.preventDefault();const first=sharkVisibleCards[0];if(first){focusCard(first)}}
+ else if(event.key==='ArrowUp'){event.preventDefault();searchButton.focus()}
+});
+
 async function startSharkTV(){
   await loadCatalog();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
