@@ -465,10 +465,11 @@ async function loadSeries(){
 
         seriesList=data;
 
-        /* Temporadas y calidades se leen directamente de series.json */
+        /* El número de temporadas procede de TMDB; si falta, se cuentan
+           las temporadas incluidas en el catálogo local. */
         seriesList.forEach(serie=>{
             const temporadas=Array.isArray(serie.seasons)?serie.seasons:[];
-            serie.__availableSeasons=temporadas.length;
+            serie.__availableSeasons=Number(serie.number_of_seasons)||temporadas.length;
             serie.__availableQualities=String(serie.quality||'').split('/').map(q=>q.trim()).filter(Boolean);
         });
 
