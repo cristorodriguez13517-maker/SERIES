@@ -280,6 +280,7 @@ function renderItems(){
         card.dataset.logo=String(serie.logo_manual||serie.logo||'');
         card.dataset.banner=String(serie.backdrop_manual||serie.backdrop||'');
     });
+    sharkVisibleCards=Array.from(movieRow.querySelectorAll('.movie'));
 }
 let seasonRows=[],episodesBySeason=[],episodeRecords=[],currentSeasonIndex=0,currentEpisodeIndex=0,selectedEpisodeItem=null;
 function mostrarCabeceraSerie(serie){
@@ -490,8 +491,7 @@ function renderMovieHeader(card){
     const b=card.dataset.banner;header.style.backgroundImage=b?'url("'+b+'")':'none';const t=card.dataset.title||'Título';titleElement.replaceChildren();if(card.dataset.logo){const img=document.createElement('img');configurarLogoBanner(img,card.dataset.logo);img.alt=t;img.onerror=()=>{titleElement.replaceChildren();titleElement.textContent=t};titleElement.appendChild(img)}else titleElement.textContent=t;const parts=[];if(card.dataset.year)parts.push(card.dataset.year);if(card.dataset.kind==='series'&&card.dataset.seasons){const s=String(card.dataset.seasons);parts.push(/temporada/i.test(s)?s:(s+' '+(Number(s)===1?'Temporada':'Temporadas')))}if(card.dataset.duration)parts.push(card.dataset.duration);if(card.dataset.genres)parts.push(card.dataset.genres);if(card.dataset.quality)parts.push(card.dataset.quality);if(card.dataset.age)parts.push(/\+$/.test(card.dataset.age)?card.dataset.age:(card.dataset.age+'+'));metaElement.textContent=parts.join(' | ');appendYoutubeSourceIcon();overviewElement.textContent=card.dataset.overview||'';info.classList.add('visible')
 }
 
-function visibleCards(){return sharkVisibleCards};function focusCard(c){if(c){document.querySelectorAll(".shark-no-initial-frame").forEach(el=>el.classList.remove("shark-no-initial-frame"));c.focus({preventScroll:true});selectMovie(c)}}function firstCard(){const c=visibleCards()[0];if(c)focusCard(c)}
-)}
+function visibleCards(){return sharkVisibleCards};function columns(){if(window.innerWidth<=600)return 3;if(window.innerWidth<=900)return 5;return 7}function focusCard(c){if(c){document.querySelectorAll(".shark-no-initial-frame").forEach(el=>el.classList.remove("shark-no-initial-frame"));c.focus({preventScroll:true});selectMovie(c)}}function firstCard(){const c=visibleCards()[0];if(c)focusCard(c)}
 document.addEventListener('keydown',e=>{
  const k=e.key,c=e.keyCode||e.which,up=k==='ArrowUp'||c===38||c===19,down=k==='ArrowDown'||c===40||c===20,left=k==='ArrowLeft'||c===37||c===21,right=k==='ArrowRight'||c===39||c===22,enter=k==='Enter'||c===13||c===23||c===66,back=k==='Escape'||c===27||c===4;
  const a=document.activeElement,card=a&&a.closest?a.closest('.movie'):null;
@@ -507,7 +507,7 @@ document.addEventListener('keydown',e=>{
  if(!card){if(down||right||up||left){e.preventDefault();firstCard()}return}
  const arr=visibleCards(),i=arr.indexOf(card);if(i<0)return;let n=i;
  if(enter){e.preventDefault();const id=card.dataset.id;if(id){const serie=items.find(x=>String(x.id||x.tmdb_id)===String(id));if(serie)renderEpisodes(serie)}return}
- if(right)n=Math.min(i+1,arr.length-1);else if(left)n=Math.max(i-1,0);else if(down)n=Math.min(i+8,arr.length-1);else if(up){if(i<8)return;n=i-8}else return;
+ if(right)n=Math.min(i+1,arr.length-1);else if(left)n=Math.max(i-1,0);else if(down)n=Math.min(i+columns(),arr.length-1);else if(up){if(i<columns())return;n=i-columns()}else return;
  e.preventDefault();if(arr[n])focusCard(arr[n]);
 },true);;;
 window.addEventListener('resize',()=>{if(selectedMovie&&!selectedMovie.hidden)selectMovie(selectedMovie)});
