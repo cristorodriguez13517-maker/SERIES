@@ -1126,3 +1126,16 @@ startSharkTV();
 .episode-detail-title{font-size:16px;font-weight:700;line-height:1.35;margin:10px 0 4px;color:#fff}
 .episode-detail-overview{font-size:12px;line-height:1.45;max-width:450px;margin:4px 0 0;color:#fff}
 </style>
+
+<style id="sharktv-series-red-selection-frame">
+/* Marco rojo de selección sin alterar el tamaño ni el encuadre de la carátula */
+.movie-row .movie img{
+  box-sizing:border-box!important;
+  border:3px solid transparent!important;
+  object-fit:cover!important;
+}
+.movie-row .movie.selected img,
+.movie-row .movie:focus-visible img{
+  border-color:#e50914!important;
+}
+</style>
