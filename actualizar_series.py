@@ -378,6 +378,12 @@ def separar_titulo_y_anio(nombre):
     nombre_base = nombre[:coincidencia.start()].strip()
     return nombre_base, anio
 
+def clave_serie(nombre):
+    """Clave estable: ignora el año incluso si un título antiguo quedó mal cerrado."""
+    base, _ = separar_titulo_y_anio(nombre)
+    base = re.sub(r"\s*\(?\s*(?:19|20)\d{2}\s*\)?\s*$", "", base).strip()
+    return normalizar(base)
+
 
 # ============================================================
 # TMDB: BUSQUEDA INTELIGENTE
@@ -756,9 +762,7 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
     for serie in series_anteriores:
         nombre = serie.get("title") or ""
         if nombre:
-            anteriores_por_nombre[normalizar(
-                separar_titulo_y_anio(nombre)[0]
-            )] = serie
+            anteriores_por_nombre[clave_serie(nombre)] = serie
 
         if serie.get("id"):
             anteriores_por_id[str(serie["id"])] = serie
@@ -776,7 +780,7 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
 
         nombre_serie = analisis["serie"]
         nombre_base, anio = separar_titulo_y_anio(nombre_serie)
-        clave_nombre = normalizar(nombre_base)
+        clave_nombre = clave_serie(nombre_serie)
 
         if clave_nombre not in series_por_nombre:
             anterior = anteriores_por_nombre.get(clave_nombre)
@@ -1041,16 +1045,14 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
     nuevos_por_nombre = {}
     for item in series:
         nombre = item.get("title") or ""
-        clave = normalizar(separar_titulo_y_anio(nombre)[0])
+        clave = clave_serie(nombre)
         if clave:
             nuevos_por_nombre[clave] = item
 
     campos_identidad = {"id", "tmdb_id", "type"}
     for anterior in series_anteriores:
         id_anterior = str(anterior.get("id") or "")
-        nombre_anterior = normalizar(
-            separar_titulo_y_anio(anterior.get("title") or "")[0]
-        )
+        nombre_anterior = clave_serie(anterior.get("title") or "")
         actual = nuevos_por_id.get(id_anterior) or nuevos_por_nombre.get(nombre_anterior)
         if not actual:
             continue
