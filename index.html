@@ -511,13 +511,39 @@ function obtenerVideoId(registro){
 function reproducirYouTube(registro){
     const id=obtenerVideoId(registro);
     if(!id){alert('Este episodio no contiene un ID o enlace válido de YouTube.');return;}
-    const url='https://www.youtube.com/watch?v='+encodeURIComponent(id);
+    const watchUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
+
     if(/Android/i.test(navigator.userAgent)){
-        const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)+'#Intent;scheme=https;package=com.liskovsoft.smarttubetv.beta;S.browser_fallback_url='+encodeURIComponent(url)+';end';
-        window.location.href=intent;
-    }else{
-        window.open(url,'_blank','noopener');
+        const appUrl='vnd.youtube://watch?v='+encodeURIComponent(id);
+        const smartTubePackages=['com.liskovsoft.smarttubetv.beta','com.liskovsoft.smarttubetv'];
+        let intento=0;
+
+        const abrirApp=(paquete)=>{
+            const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
+                +'#Intent;scheme=https;package='+paquete
+                +';S.browser_fallback_url='+encodeURIComponent(appUrl)
+                +';end';
+            window.location.href=intent;
+        };
+
+        // Primero SmartTube. Si no está instalado, probar la versión estable
+        // y finalmente entregar el enlace al esquema de la app oficial YouTube.
+        abrirApp(smartTubePackages[intento++]);
+        const probarSiguiente=()=>{
+            if(document.visibilityState==='hidden')return;
+            if(intento<smartTubePackages.length){
+                abrirApp(smartTubePackages[intento++]);
+                setTimeout(probarSiguiente,900);
+            }else{
+                window.location.href=appUrl;
+            }
+        };
+        setTimeout(probarSiguiente,900);
+        return;
     }
+
+    // En equipos que no son Android se conserva la apertura de YouTube.
+    window.open(watchUrl,'_blank','noopener');
 }
 
 const header=document.getElementById('header');
