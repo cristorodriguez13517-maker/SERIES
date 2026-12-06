@@ -1158,3 +1158,40 @@ startSharkTV();
   outline-offset:-3px!important;
 }
 </style>
+
+
+<style id="sharktv-series-full-poster-match">
+/* Igualar las carátulas al formato vertical de ALLDEBRID-SERIES */
+.movie-row .movie[data-kind="series"]{
+  position:relative!important;
+  display:block!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2/3!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+.movie-row .movie[data-kind="series"] img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:12px!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.movie-row .movie[data-kind="series"].selected img,
+.movie-row .movie[data-kind="series"]:focus-visible img{
+  outline:3px solid #e50914!important;
+  outline-offset:-3px!important;
+}
+</style>
