@@ -1028,6 +1028,100 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
     return lista_series, salida_episodios
 
 
+
+def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios_anteriores):
+    """
+    Da prioridad a los valores ya guardados en el catálogo frente a los datos
+    descargados. Así, las correcciones manuales en JSON no se pierden al
+    ejecutar de nuevo el actualizador.
+    """
+    nuevos_por_id = {
+        str(item.get("id")): item
+        for item in series
+        if item.get("id")
+    }
+    nuevos_por_nombre = {}
+    for item in series:
+        nombre = item.get("title") or ""
+        clave = normalizar(separar_titulo_y_anio(nombre)[0])
+        if clave:
+            nuevos_por_nombre[clave] = item
+
+    campos_identidad = {"id", "tmdb_id", "type"}
+    for anterior in series_anteriores:
+        id_anterior = str(anterior.get("id") or "")
+        nombre_anterior = normalizar(
+            separar_titulo_y_anio(anterior.get("title") or "")[0]
+        )
+        actual = nuevos_por_id.get(id_anterior) or nuevos_por_nombre.get(nombre_anterior)
+        if not actual:
+            continue
+
+        # Los datos no vacíos que ya existen se consideran ediciones del usuario.
+        for campo, valor in anterior.items():
+            if campo in campos_identidad:
+                continue
+            if valor is not None and valor != "" and valor != [] and valor != {}:
+                actual[campo] = valor
+
+        id_actual = str(actual.get("id") or "")
+        temporadas_actuales = {
+            int(temp.get("numero")): temp
+            for temp in episodios.get(id_actual, [])
+            if temp.get("numero") is not None
+        }
+        temporadas_anteriores = episodios_anteriores.get(id_anterior, [])
+
+        for temp_anterior in temporadas_anteriores:
+            numero_temp = temp_anterior.get("numero")
+            if numero_temp is None:
+                continue
+            numero_temp = int(numero_temp)
+            temp_actual = temporadas_actuales.get(numero_temp)
+            if temp_actual is None:
+                temp_actual = {
+                    "numero": numero_temp,
+                    "capitulos": []
+                }
+                episodios.setdefault(id_actual, []).append(temp_actual)
+                temporadas_actuales[numero_temp] = temp_actual
+
+            episodios_actuales = {
+                int(ep.get("numero")): ep
+                for ep in temp_actual.get("capitulos", [])
+                if ep.get("numero") is not None
+            }
+            for ep_anterior in temp_anterior.get("capitulos", []):
+                numero_ep = ep_anterior.get("numero")
+                if numero_ep is None:
+                    continue
+                numero_ep = int(numero_ep)
+                ep_actual = episodios_actuales.get(numero_ep)
+                if ep_actual is None:
+                    ep_actual = {"numero": numero_ep}
+                    temp_actual.setdefault("capitulos", []).append(ep_actual)
+                    episodios_actuales[numero_ep] = ep_actual
+
+                # Conserva títulos, carátulas, sinopsis, duración y enlaces
+                # editados manualmente; los episodios nuevos siguen viniendo
+                # de YouTube/TMDB.
+                for campo, valor in ep_anterior.items():
+                    if campo == "numero":
+                        continue
+                    if valor is not None and valor != "" and valor != [] and valor != {}:
+                        ep_actual[campo] = valor
+
+        # Orden estable para que el JSON siga siendo legible.
+        for temp in episodios.get(id_actual, []):
+            temp["capitulos"] = sorted(
+                temp.get("capitulos", []),
+                key=lambda ep: int(ep.get("numero", 0))
+            )
+        episodios[id_actual] = sorted(
+            episodios.get(id_actual, []),
+            key=lambda temp: int(temp.get("numero", 0))
+        )
+
 # ============================================================
 # EJECUCION PRINCIPAL
 # ============================================================
@@ -1062,6 +1156,13 @@ def main():
 
     series, episodios = construir_catalogo(
         videos,
+        series_anteriores,
+        episodios_anteriores
+    )
+
+    conservar_ediciones_manuales(
+        series,
+        episodios,
         series_anteriores,
         episodios_anteriores
     )
