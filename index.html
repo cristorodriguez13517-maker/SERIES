@@ -1280,3 +1280,95 @@ startSharkTV();
 .movie-row:not(.detail-mode) .movie[data-kind="series"] img{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important}
 }
 </style>
+
+
+<style id="sharktv-series-visual-match-alldebrid-series">
+/* Igualar la composición del banner y el catálogo a ALLDEBRID-SERIES.
+   Solo presentación: se conserva la carga de series.json/episodios.json
+   y toda la navegación y reproducción propias de SERIES. */
+@media screen and (min-width:601px){
+  .header{
+    position:relative!important;
+    top:auto!important;left:auto!important;right:auto!important;
+    width:100%!important;
+    height:520px!important;min-height:520px!important;
+    z-index:0!important;
+    align-items:flex-start!important;
+    background-size:cover!important;
+    background-position:center center!important;
+    background-repeat:no-repeat!important;
+    overflow:hidden!important;
+  }
+  .header::before,.header:before{
+    content:""!important;position:absolute!important;inset:0!important;
+    background:
+      linear-gradient(to right,rgba(0,0,0,.90) 0%,rgba(0,0,0,.55) 35%,transparent 100%),
+      linear-gradient(to bottom,rgba(0,0,0,.12) 42%,rgba(0,0,0,.58) 68%,#000 100%)!important;
+    pointer-events:none!important;
+  }
+  .header-info{
+    position:absolute!important;
+    top:160px!important;left:20px!important;
+    transform:translateY(-50%)!important;
+    z-index:2!important;
+    width:min(560px,72%)!important;max-width:560px!important;
+    max-height:calc(100% - 24px)!important;
+  }
+  #title img,.header h1 img{
+    width:auto!important;height:auto!important;
+    max-width:min(390px,68vw)!important;max-height:96px!important;
+    object-fit:contain!important;object-position:left center!important;
+    margin:0 0 12px!important;
+  }
+  .details{font-size:14px!important;line-height:1.45!important;margin:8px 0!important}
+  .overview{font-size:16px!important;line-height:1.4!important;max-width:520px!important;max-height:none!important;overflow:visible!important}
+  .content{
+    position:relative!important;z-index:1!important;
+    margin-top:-200px!important;
+  }
+  .movie-row:not(.detail-mode){
+    display:grid!important;
+    grid-template-columns:repeat(6,140px)!important;
+    grid-auto-rows:194px!important;
+    gap:20px!important;
+    height:var(--shark-row-height,194px)!important;
+    max-height:var(--shark-row-height,194px)!important;
+    overflow-x:visible!important;overflow-y:hidden!important;
+    align-content:start!important;align-items:start!important;
+    transform:translateY(-24px)!important;
+  }
+  .movie-row:not(.detail-mode) .movie[data-kind="series"]{
+    position:relative!important;display:block!important;
+    box-sizing:border-box!important;width:140px!important;min-width:140px!important;
+    max-width:140px!important;height:194px!important;min-height:194px!important;
+    max-height:194px!important;aspect-ratio:auto!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    border-radius:12px!important;background:transparent!important;
+  }
+  .movie-row:not(.detail-mode) .movie[data-kind="series"] img{
+    display:block!important;width:100%!important;height:100%!important;
+    max-width:100%!important;object-fit:cover!important;object-position:center!important;
+    border:3px solid transparent!important;border-radius:12px!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  .movie-row:not(.detail-mode) .movie[data-kind="series"].selected img,
+  .movie-row:not(.detail-mode) .movie[data-kind="series"]:focus-visible img{
+    border-color:#e50914!important;
+  }
+}
+@media screen and (max-width:900px) and (min-width:601px){
+  .header-info{width:min(560px,82%)!important}
+  .movie-row:not(.detail-mode){grid-template-columns:repeat(5,130px)!important;gap:14px!important}
+  .movie-row:not(.detail-mode) .movie[data-kind="series"]{
+    width:130px!important;min-width:130px!important;max-width:130px!important;
+    height:180px!important;min-height:180px!important;max-height:180px!important;
+  }
+}
+@media screen and (max-width:600px){
+  /* Se mantiene el diseño vertical móvil que ya tenía SERIES. */
+  .header{position:relative!important;height:430px!important;min-height:430px!important}
+  .header-info{top:160px!important;left:15px!important;transform:translateY(-50%)!important}
+  .content{margin-top:0!important}
+  .movie-row:not(.detail-mode){transform:none!important}
+}
+</style>
