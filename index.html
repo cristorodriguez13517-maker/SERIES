@@ -518,10 +518,10 @@ function reproducirYouTube(registro){
         return;
     }
 
-    // Prioridad: aplicación oficial de YouTube; si no está instalada, SmartTube.
+    // Prioridad: YouTube normal, YouTube para TV y después SmartTube.
     const paquetes=[
-        'com.google.android.youtube.tv',
         'com.google.android.youtube',
+        'com.google.android.youtube.tv',
         'com.liskovsoft.smarttubetv.beta',
         'com.liskovsoft.smarttubetv'
     ];
