@@ -513,32 +513,51 @@ function reproducirYouTube(registro){
     if(!id){alert('Este episodio no contiene un ID o enlace válido de YouTube.');return;}
     const videoUrl='https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
-    if(!/Android/i.test(navigator.userAgent)){
+    // Mantener la apertura nativa de SHARKTV en la APK.
+    if(window.SharkAndroid&&typeof window.SharkAndroid.openYoutube==='function'){
+        try{window.SharkAndroid.openYoutube(videoUrl);}
+        catch(err){console.error('No se pudo abrir YouTube',err);alert('No se pudo abrir la aplicación de vídeo.');}
+        return;
+    }
+
+    const esTVAndroid=/(Android|AFT[A-Z0-9]+|Fire TV|Silk)/i.test(navigator.userAgent);
+    if(!esTVAndroid){
         window.open(videoUrl,'_blank','noopener');
         return;
     }
 
-    // Primero YouTube normal; si no está instalado, SmartTube.
+    // YouTube primero; si no está disponible, probar SmartTube.
     const paquetes=[
+        'com.amazon.firetv.youtube',
+        'com.google.android.youtube.tv',
         'com.google.android.youtube',
+        'org.smarttube.stable',
+        'org.smarttube.beta',
         'com.liskovsoft.smarttubetv.beta',
         'com.liskovsoft.smarttubetv'
     ];
     let indice=0;
+    let appAbierta=false;
 
-    const intentarAbrir=()=>{
-        if(document.visibilityState==='hidden')return;
+    const marcarAppAbierta=()=>{appAbierta=true;};
+    document.addEventListener('visibilitychange',()=>{
+        if(document.visibilityState==='hidden')marcarAppAbierta();
+    },{once:true});
+    window.addEventListener('pagehide',marcarAppAbierta,{once:true});
+
+    const intentarSiguiente=()=>{
+        if(appAbierta||document.visibilityState==='hidden')return;
         if(indice>=paquetes.length){
-            window.location.href='vnd.youtube://watch?v='+encodeURIComponent(id);
+            window.location.href=videoUrl;
             return;
         }
         const paquete=paquetes[indice++];
         const intent='intent://www.youtube.com/watch?v='+encodeURIComponent(id)
             +'#Intent;scheme=https;package='+paquete+';end';
         window.location.href=intent;
-        setTimeout(intentarAbrir,1000);
+        setTimeout(intentarSiguiente,1100);
     };
-    intentarAbrir();
+    intentarSiguiente();
 }
 
 const header=document.getElementById('header');
