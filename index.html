@@ -518,19 +518,18 @@ function reproducirYouTube(registro){
         return;
     }
 
-    // Prioridad: SmartTube; si no está instalado, abrir la aplicación oficial YouTube.
+    // Prioridad: aplicación oficial de YouTube; si no está instalada, SmartTube.
     const paquetes=[
-        'com.liskovsoft.smarttubetv.beta',
-        'com.liskovsoft.smarttubetv',
         'com.google.android.youtube.tv',
-        'com.google.android.youtube'
+        'com.google.android.youtube',
+        'com.liskovsoft.smarttubetv.beta',
+        'com.liskovsoft.smarttubetv'
     ];
     let indice=0;
 
     const intentarAbrir=()=>{
         if(document.visibilityState==='hidden')return;
         if(indice>=paquetes.length){
-            // Último intento mediante el esquema nativo de YouTube, sin enviar al navegador.
             window.location.href='vnd.youtube://watch?v='+encodeURIComponent(id);
             return;
         }
