@@ -1128,14 +1128,15 @@ startSharkTV();
 </style>
 
 <style id="sharktv-series-red-selection-frame">
-/* Marco rojo de selección sin alterar el tamaño ni el encuadre de la carátula */
+/* Marco rojo superpuesto: no añade franjas ni modifica la imagen */
 .movie-row .movie img{
   box-sizing:border-box!important;
-  border:3px solid transparent!important;
+  border:0!important;
   object-fit:cover!important;
+  box-shadow:none!important;
 }
 .movie-row .movie.selected img,
 .movie-row .movie:focus-visible img{
-  border-color:#e50914!important;
+  box-shadow:inset 0 0 0 3px #e50914!important;
 }
 </style>
