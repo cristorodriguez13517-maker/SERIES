@@ -166,7 +166,7 @@
 .search-container{position:fixed;top:20px;right:30px;display:flex;align-items:center;gap:10px;z-index:1001}
 .search-button{background:transparent;border:0;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .search-button svg{width:26px;height:26px;fill:#fff}
-.search-button:focus{transform:scale(1.3);outline:none}
+.search-button:focus,.search-button:focus-visible{transform:scale(1.65);outline:none;filter:drop-shadow(0 0 7px #e50914);transition:transform .15s ease,filter .15s ease}
 .search-input{width:0;min-width:0;padding:8px 0;border:0;border-radius:20px;background:#111;color:#fff;outline:none;opacity:0;pointer-events:none;transition:.2s}
 .search-input.active{width:220px;padding:9px 12px;border:1px solid #777;opacity:1;pointer-events:auto}
 </style>
@@ -581,6 +581,14 @@ function openSearch(){
     if(detailModeActive())return;
     searchInput.classList.add('active');
     searchInput.focus();
+}
+function selectSearchResult(){
+    const first=visibleCards()[0];
+    if(!first)return;
+    // Contraer la búsqueda sin borrar el término ni restablecer el filtrado.
+    searchInput.classList.remove('active');
+    searchInput.blur();
+    focusCard(first);
 }
 function closeSearch(){
     searchInput.value='';
