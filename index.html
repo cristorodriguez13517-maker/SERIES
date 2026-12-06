@@ -1128,10 +1128,14 @@ startSharkTV();
 </style>
 
 <style id="sharktv-series-red-selection-frame">
-/* Carátula a sangre: la imagen ocupa toda la tarjeta y el marco se superpone */
+/* La tarjeta mantiene la proporción completa del póster: sin hueco negro inferior */
 .movie-row .movie[data-kind="series"]{
   position:relative!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2/3!important;
   overflow:hidden!important;
+  padding:0!important;
   background:transparent!important;
 }
 .movie-row .movie[data-kind="series"] img{
