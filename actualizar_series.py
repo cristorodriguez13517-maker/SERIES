@@ -1136,6 +1136,12 @@ def main():
             "No está configurada la clave YOUTUBE_API_KEY."
         )
 
+    if not TMDB_API_KEY:
+        raise RuntimeError(
+            "No está configurada la clave TMDB_API_KEY. "
+            "Se cancela la actualización para no publicar un catálogo sin metadatos."
+        )
+
     series_anteriores = leer_json(ARCHIVO_SERIES, [])
     episodios_anteriores = leer_json(ARCHIVO_EPISODIOS, {})
 
