@@ -9,8 +9,6 @@ on:
     paths:
       - actualizar_series.py
       - .github/workflows/actualizar_series.yml
-  schedule:
-    - cron: "2 * * * *"
 
 permissions:
   contents: write
