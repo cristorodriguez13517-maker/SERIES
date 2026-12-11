@@ -279,6 +279,7 @@ def obtener_videos_playlist():
                 ),
                 "youtube_description": (snippet.get("description") or ""),
                 "quality_detected": detectar_calidad(snippet.get("description") or ""),
+                "playlist_position": int(snippet.get("position", len(videos))),
             })
 
         pagina = datos.get("nextPageToken")
@@ -289,9 +290,12 @@ def obtener_videos_playlist():
     # Evita duplicar un vídeo si aparece repetido en la lista.
     unicos = {}
     for video in videos:
-        unicos[video["youtube_id"]] = video
+        unicos.setdefault(video["youtube_id"], video)
 
-    resultado = list(unicos.values())
+    resultado = sorted(
+        unicos.values(),
+        key=lambda item: item["playlist_position"]
+    )
     resultado = completar_descripciones_videos(resultado)
     print(f"YouTube: {len(resultado)} vídeos encontrados.")
     calidades = sum(1 for v in resultado if v.get("quality_detected"))
@@ -827,6 +831,7 @@ def construir_catalogo(videos, series_anteriores, episodios_anteriores):
             serie = {
                 "id": serie_id,
                 "tmdb_id": tmdb_id,
+                "playlist_position": video.get("playlist_position", 0),
                 "type": "series",
                 "title": (
                     detalles.get("title")
@@ -1070,7 +1075,7 @@ def conservar_ediciones_manuales(series, episodios, series_anteriores, episodios
             # recién descargados de TMDB. Se conservan los campos *_manual.
             if campo in {
                 "title", "poster", "backdrop", "logo", "overview",
-                "first_air_date", "genres", "vote_average"
+                "first_air_date", "genres", "vote_average", "playlist_position"
             }:
                 continue
             if valor is not None and valor != "" and valor != [] and valor != {}:
@@ -1194,6 +1199,7 @@ def main():
         )
         return
 
+    series.sort(key=lambda item: item.get("playlist_position", float("inf")))
     guardar_json(ARCHIVO_SERIES, series)
     guardar_json(ARCHIVO_EPISODIOS, episodios)
 
