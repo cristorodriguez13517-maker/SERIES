@@ -568,7 +568,7 @@ let sharkEpisodeInfoTimer=0;
 
 async function readJson(file){
     // Reutilizar la caché HTTP para que volver al catálogo no fuerce otra descarga.
-    const response=await fetch('./'+file,{cache:'default'});
+    const response=await fetch('./'+file,{cache:'no-store'});
     if(!response.ok)throw new Error(file+' HTTP '+response.status);
     return response.json();
 }
