@@ -705,7 +705,7 @@ function filterSeries(){
     let firstMatch=null;
 
     cards.forEach((card,index) => {
-        const titleText = normalizarBusqueda(card.dataset.title || '');
+        const titleText = normalizarBusqueda([card.dataset.title,card.dataset.year,card.dataset.genres].join(' '));
         const titleWords = titleText.split(/\s+/).filter(Boolean);
         const matches = query.length ? query.every(word => titleWords.some(titleWord => titleWord.startsWith(word)))  : (!searchInput.classList.contains('active') || index < gridColumns());
         card.hidden=!matches;
